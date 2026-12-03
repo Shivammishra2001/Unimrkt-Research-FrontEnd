@@ -104,20 +104,20 @@ export function BlogDetailView({
             </ol>
           </nav>
 
-          <h1 className="mx-auto mt-[30px] max-w-[757px] text-center font-sans text-[32px] font-semibold capitalize leading-[1.2] text-[#02060e] sm:text-[40px] lg:mt-[51px] lg:text-[50px] lg:tracking-[-2px] [text-box-edge:cap_alphabetic] [text-box-trim:trim-both]">
+          <h1 className="mx-auto mt-[30px] max-w-4xl px-4 text-center font-sans text-2xl font-bold leading-[1.22] tracking-[-0.015em] text-[#111827] [text-wrap:balance] sm:text-3xl md:text-[38px] lg:mt-[44px] lg:text-[42px]">
             {post.title}
           </h1>
-          <p className="mt-6 whitespace-pre-wrap text-center font-sans text-[17px] font-normal leading-[1.7] tracking-[-0.2px] text-[#585858] lg:mt-9 [text-box-edge:cap_alphabetic] [text-box-trim:trim-both]">
+          <p className="mb-8 mt-4 whitespace-pre-wrap text-center font-sans text-[15px] font-normal leading-[1.7] tracking-[-0.2px] text-[#585858] sm:text-[17px] lg:mb-10 lg:mt-5">
             <span className="font-semibold text-[#712b49]">By {post.author ?? 'Unimrkt'}</span>
             {'    •   '}
             {formatDate(post.publishedAt)}
           </p>
 
-          <div className="relative mx-auto mt-8 aspect-[1239/508] w-full max-w-[1239px] overflow-hidden rounded-[24px] bg-[#d9d9d9] lg:rounded-[40px] min-[1700px]:left-[16.5px]">
+          <div className="relative mx-auto aspect-[1239/508] w-full max-w-5xl overflow-hidden rounded-[20px] bg-[#d9d9d9] lg:rounded-[32px]">
             {post.coverImage && (
               <StrapiImage
                 image={post.coverImage}
-                sizes="(min-width: 1024px) 1239px, 100vw"
+                sizes="(min-width: 1024px) 1024px, 100vw"
                 priority
                 fill
                 className="object-cover [object-position:50%_74%]"
