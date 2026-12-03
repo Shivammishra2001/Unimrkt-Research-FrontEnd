@@ -69,10 +69,12 @@ export function BlogDetailView({
 
   return (
     <article>
-      {/* Hero — 120px white header strip + 648px #f9f9f7 band (768 in total). */}
-      <section className="relative bg-[#f9f9f7] pt-[110px] lg:h-[768px] lg:pt-[120px]">
+      {/* Hero — header strip + #f9f9f7 band. The section's height comes from its content (no fixed height), so the
+          cover image is always in flow and can never spill over the article body; the band stops short of the
+          section's bottom edge so the image still visually overhangs it (Figma: ~124px at desktop). */}
+      <section className="relative bg-white pt-[110px] lg:pt-[120px]">
         <div className="absolute inset-x-0 top-0 h-[110px] bg-[#0a0f1d] lg:h-[120px]" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-x-0 top-[110px] h-[calc(100%-110px)] overflow-hidden lg:top-[120px] lg:h-[648px]" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[48px] top-[110px] overflow-hidden bg-[#f9f9f7] sm:bottom-[80px] lg:bottom-[124px] lg:top-[120px]" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/blog/detail-wave.png"
@@ -105,13 +107,13 @@ export function BlogDetailView({
           <h1 className="mx-auto mt-[30px] max-w-[757px] text-center font-sans text-[32px] font-semibold capitalize leading-[1.2] text-[#02060e] sm:text-[40px] lg:mt-[51px] lg:text-[50px] lg:tracking-[-2px] [text-box-edge:cap_alphabetic] [text-box-trim:trim-both]">
             {post.title}
           </h1>
-          <p className="mt-6 whitespace-pre text-center font-sans text-[17px] font-normal leading-[1.7] tracking-[-0.2px] text-[#585858] lg:mt-9 [text-box-edge:cap_alphabetic] [text-box-trim:trim-both]">
+          <p className="mt-6 whitespace-pre-wrap text-center font-sans text-[17px] font-normal leading-[1.7] tracking-[-0.2px] text-[#585858] lg:mt-9 [text-box-edge:cap_alphabetic] [text-box-trim:trim-both]">
             <span className="font-semibold text-[#712b49]">By {post.author ?? 'Unimrkt'}</span>
             {'    •   '}
             {formatDate(post.publishedAt)}
           </p>
 
-          <div className="relative mx-auto mt-8 aspect-[1239/508] w-full max-w-[1239px] lg:left-[16.5px] overflow-hidden rounded-[24px] bg-[#d9d9d9] lg:rounded-[40px]">
+          <div className="relative mx-auto mt-8 aspect-[1239/508] w-full max-w-[1239px] overflow-hidden rounded-[24px] bg-[#d9d9d9] lg:rounded-[40px] min-[1700px]:left-[16.5px]">
             {post.coverImage && (
               <StrapiImage
                 image={post.coverImage}
@@ -126,7 +128,7 @@ export function BlogDetailView({
       </section>
 
       {/* Body — Figma: text column 1023px at x150, sidebar 512px at x1239; first line's cap-top at y980. */}
-      <section className="bg-white pb-12 pt-10 lg:py-10">
+      <section className="bg-white pb-12 pt-8 md:pt-12 lg:pb-10">
         <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 min-[1700px]:px-0">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1023px)_512px] lg:justify-between lg:gap-x-8">
             <div className="min-w-0">
