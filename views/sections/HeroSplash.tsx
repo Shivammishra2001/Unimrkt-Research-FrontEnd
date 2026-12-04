@@ -225,6 +225,17 @@ export function HeroSplash({
     prevDistances.current = distances;
   });
 
+  // Keep the selected chip in view as the hero auto-advances (the strip is narrower than its chips on phones).
+  // Scrolls only the strip itself — never the page.
+  const chipStripRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const strip = chipStripRef.current;
+    const chip = strip?.children[active] as HTMLElement | undefined;
+    if (!strip || !chip || strip.offsetParent === null || strip.scrollWidth <= strip.clientWidth) return;
+    const padLeft = parseFloat(getComputedStyle(strip).paddingLeft) || 0;
+    strip.scrollTo({ left: chip.offsetLeft - strip.offsetLeft - padLeft, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }, [active, reduceMotion]);
+
   function onListKeyDown(e: KeyboardEvent) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
       e.preventDefault();
@@ -249,7 +260,9 @@ export function HeroSplash({
   const { props: posterProps } = getImageProps({ src: posterImage.src, alt: '', width: posterImage.width, height: posterImage.height, sizes: '100vw', quality: 80 });
 
   return (
-    <section ref={sectionRef} className="relative w-full min-h-screen lg:min-h-[clamp(740px,100svh,1005px)] overflow-hidden bg-[#040112] text-white">
+    // Below lg the hero is a full-height column: copy vertically centred, the chip strip pinned to the bottom (clear of
+    // the fixed chat launcher at top-[74%]) — no dead band under the chips. lg+ is untouched.
+    <section ref={sectionRef} className="relative w-full min-h-screen max-lg:flex max-lg:min-h-[100svh] max-lg:flex-col lg:min-h-[clamp(740px,100svh,1005px)] overflow-hidden bg-[#040112] text-white">
       {/* z-0 background: the still (LCP) with the muted looping video over it; one shared 70% layer so the look is
           unchanged once the video plays. */}
       {useVideo ? (
@@ -263,7 +276,7 @@ export function HeroSplash({
       {/* z-10 wash (#010913 @ 40%) — above the media, below the copy. */}
       <div className="pointer-events-none absolute inset-0 z-10 bg-[#010913]/40" aria-hidden="true" />
 
-      <div className="relative z-20 mx-auto flex w-full max-w-[1546px] items-start justify-between gap-10 px-6 pb-20 pt-32 sm:pt-36 lg:px-10 lg:pb-0 lg:pt-0 min-[1640px]:px-0">
+      <div className="relative z-20 mx-auto flex w-full max-w-[1546px] items-start justify-between gap-10 px-6 pb-10 pt-28 max-lg:flex-1 max-lg:items-center sm:pb-14 sm:pt-36 lg:px-10 lg:pb-0 lg:pt-0 min-[1640px]:px-0">
         {/* Left: one stacked grid cell → fixed height, crossfade between slides. */}
         <div className="grid max-w-[760px] lg:pt-[clamp(190px,36.2svh,364px)]" {...pauseProps}>
           {slides.map((slide, i) => {
@@ -361,8 +374,13 @@ export function HeroSplash({
 
       {/* Below xl the arc doesn't fit — same selection as a scrolling chip row. */}
       {slides.length > 1 && (
-        <div className="relative z-20 px-6 pb-12 xl:hidden" role="tablist" aria-label="Research services" {...pauseProps}>
-          <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="relative z-20 px-6 pb-8 sm:pb-12 lg:pr-[76px] xl:hidden" role="tablist" aria-label="Research services" {...pauseProps}>
+          {/* lg–xl: lg:pr-[76px] stops the strip short of the fixed chat launcher (right-0, 60px wide) so no chip scrolls under it. */}
+          {/* Below lg the strip bleeds to the screen edge with a soft right fade, so a clipped chip reads as "scroll". */}
+          <div
+            ref={chipStripRef}
+            className="flex gap-2 overflow-x-auto [scrollbar-width:none] max-lg:-mx-6 max-lg:px-6 max-lg:[mask-image:linear-gradient(to_right,#000_85%,transparent)] [&::-webkit-scrollbar]:hidden"
+          >
             {slides.map((slide, i) => (
               <button
                 key={slide.id}
@@ -370,7 +388,7 @@ export function HeroSplash({
                 role="tab"
                 aria-selected={i === active}
                 onClick={() => select(i)}
-                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
+                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors max-lg:min-h-11 ${
                   i === active ? 'border-white bg-white text-[#0b042a]' : 'border-white/30 text-white/80 hover:border-white/60'
                 }`}
               >

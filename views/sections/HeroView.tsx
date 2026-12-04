@@ -90,7 +90,7 @@ export function HeroView({ block, index }: { block: HeroModel; index: number }) 
     const bannerVideo: VideoSource[] = block.videoUrl ? [{ src: block.videoUrl }] : staticBanner;
     const headingLines = block.heading.split(/(?<=,)\s+/);
     return (
-      <Section theme={block.theme} anchorId={block.anchorId} className="relative scroll-mt-[130px] overflow-hidden pt-24 sm:pt-28 lg:pb-[70px] lg:pt-[96px] min-[1800px]:pt-[73px]">
+      <Section theme={block.theme} anchorId={block.anchorId} className="relative scroll-mt-[130px] overflow-hidden pt-12 sm:pt-16 lg:pb-[70px] lg:pt-[96px] min-[1800px]:pt-[73px]">
         {/* Figma 267:1304: wave texture, 50% opacity, 3222x1410 centered 81px above the section middle. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -206,7 +206,7 @@ export function HeroView({ block, index }: { block: HeroModel; index: number }) 
       <Section
         theme={block.theme}
         anchorId={block.anchorId}
-        className="relative overflow-hidden lg:!py-0 lg:[container-type:inline-size]"
+        className="relative overflow-hidden pt-4 sm:pt-8 lg:!py-0 lg:[container-type:inline-size]"
       >
         {/* Wave texture layer (Figma: 10% luminosity). The footage drops in as
             public/videos/2535858_Wave_Background_1920x1080.mp4; the static
@@ -267,7 +267,7 @@ export function HeroView({ block, index }: { block: HeroModel; index: number }) 
               <p className="font-nav text-sm font-semibold uppercase tracking-[0.08em] text-brand-600">{block.eyebrow}</p>
             )}
             <h2
-              className="text-4xl font-semibold capitalize !leading-[1.2] tracking-[-0.05em] text-heading lg:max-w-[var(--w)] lg:text-[length:var(--fs)]"
+              className="text-3xl font-semibold capitalize !leading-[1.2] tracking-[-0.05em] text-heading sm:text-4xl lg:max-w-[var(--w)] lg:text-[length:var(--fs)]"
               style={geometry({ w: 522, fs: 60 })}
             >
               {block.heading}

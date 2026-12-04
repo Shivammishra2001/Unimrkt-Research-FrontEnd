@@ -16,6 +16,6 @@ interface SectionProps extends HTMLAttributes<HTMLElement> {
  * that doesn't need a bespoke background treatment. */
 export function Section({ theme = 'light', anchorId, className, ...rest }: SectionProps) {
   return (
-    <section id={anchorId} className={`py-16 sm:py-20 lg:py-24 ${THEME_CLASSES[theme]} ${className ?? ''}`.trim()} {...rest} />
+    <section id={anchorId} className={`py-12 sm:py-16 lg:py-24 ${THEME_CLASSES[theme]} ${className ?? ''}`.trim()} {...rest} />
   );
 }

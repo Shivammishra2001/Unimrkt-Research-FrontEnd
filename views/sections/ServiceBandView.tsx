@@ -51,7 +51,7 @@ export function ServiceBandView({ block }: { block: ServiceBandModel; index: num
         />
       )}
       <div className="pointer-events-none absolute inset-0 z-[1] bg-[#010913]/60" aria-hidden="true" />
-      <div className="relative z-10 px-4 py-16 sm:px-6 sm:py-20 xl:h-[34.5789cqw] xl:p-0">
+      <div className="relative z-10 px-4 py-12 sm:px-6 sm:py-16 lg:py-20 xl:h-[34.5789cqw] xl:p-0">
         <div className="grid gap-6 md:grid-cols-2 md:items-end lg:grid-cols-4 xl:block">
           <div
             className={`relative overflow-hidden bg-gradient-to-r from-gradient-from to-gradient-to p-8 md:col-span-2 lg:col-span-4 xl:h-[var(--h)] xl:p-0 ${ABS}`}

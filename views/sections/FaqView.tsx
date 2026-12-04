@@ -20,7 +20,7 @@ export function FaqView({ block, variant = 'home' }: { block: FaqModel; index: n
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <Section theme={block.theme} anchorId={block.anchorId} className="relative lg:!py-10">
+    <Section theme={block.theme} anchorId={block.anchorId} className={`relative lg:!py-10 ${block.cta ? 'max-lg:!pt-0' : ''}`}>
       {block.background && (
         // Figma 267:1240/1241: a 1900x719 clip with the world map (1377x787 at -71px) @ 8% opacity.
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[719px] overflow-hidden" aria-hidden="true">
@@ -37,7 +37,7 @@ export function FaqView({ block, variant = 'home' }: { block: FaqModel; index: n
             (its top sits 51px above it). Optional: no other page using
             blocks.faq sets a cta. */}
         {block.cta && (
-          <div className={`mb-6 lg:absolute lg:left-1/2 lg:mb-0 lg:-translate-x-1/2 ${variant === 'blog' || variant === 'contact' || variant === 'careers' ? 'lg:top-[-156.5px]' : 'lg:top-[-165.5px]'}`}>
+          <div className={`mb-12 sm:mb-16 lg:absolute lg:left-1/2 lg:mb-0 lg:-translate-x-1/2 ${variant === 'blog' || variant === 'contact' || variant === 'careers' ? 'lg:top-[-156.5px]' : 'lg:top-[-165.5px]'}`}>
             <Button link={block.cta} />
           </div>
         )}
@@ -52,10 +52,10 @@ export function FaqView({ block, variant = 'home' }: { block: FaqModel; index: n
                 <button
                   type="button"
                   onClick={() => setOpenId(isOpen ? null : item.id)}
-                  className="flex min-h-[88px] w-full items-center justify-between gap-4 px-6 py-5 text-left lg:px-7"
+                  className="flex min-h-[72px] w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-6 lg:min-h-[88px] lg:px-7"
                   aria-expanded={isOpen}
                 >
-                  <span className="font-accent text-lg font-bold !leading-[1.26] text-faq-text">{item.question}</span>
+                  <span className="font-accent text-base font-bold sm:text-lg !leading-[1.26] text-faq-text">{item.question}</span>
                   <motion.span
                     animate={{ rotate: isOpen ? 45 : 0 }}
                     transition={{ duration: shouldReduceMotion ? 0.01 : 0.2 }}
@@ -73,7 +73,7 @@ export function FaqView({ block, variant = 'home' }: { block: FaqModel; index: n
                       transition={{ duration: shouldReduceMotion ? 0.01 : 0.25, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
-                      <FaqAnswer text={item.answer} className="px-6 pb-5 text-sm leading-relaxed opacity-80 lg:px-7" />
+                      <FaqAnswer text={item.answer} className="px-5 pb-5 text-sm leading-relaxed opacity-80 sm:px-6 lg:px-7" />
                     </motion.div>
                   )}
                 </AnimatePresence>

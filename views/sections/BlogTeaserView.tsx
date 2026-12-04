@@ -62,7 +62,7 @@ export function BlogTeaserView({ block, variant = 'home', compact = false }: { b
             )}
             {/* Inter, the only non-Montserrat heading on the page. */}
             <h2
-              className={`mt-2 font-nav text-4xl font-semibold !leading-[1.2] tracking-[-0.0192em] lg:text-[length:var(--fs)] ${blogFrame ? 'lg:mt-[0.5789cqw]' : 'lg:mt-[0.65cqw]'}`}
+              className={`mt-2 font-nav text-3xl font-semibold sm:text-4xl !leading-[1.2] tracking-[-0.0192em] lg:text-[length:var(--fs)] ${blogFrame ? 'lg:mt-[0.5789cqw]' : 'lg:mt-[0.65cqw]'}`}
               style={geometry({ fs: 52 })}
             >
               {firstWord}
@@ -102,7 +102,7 @@ export function BlogTeaserView({ block, variant = 'home', compact = false }: { b
           style={geometry({ l: 563, t: 120 })}
         >
           {block.posts.map((post) => (
-            <li key={post.id} className="w-72 shrink-0 snap-start lg:w-[25.8947cqw]">
+            <li key={post.id} className="w-[80vw] max-w-[300px] shrink-0 sm:w-72 sm:max-w-none snap-start lg:w-[25.8947cqw]">
               <a
                 href={post.href}
                 className="block h-full rounded-blog border border-card-border bg-white p-[26px] pt-[29px] shadow-blog lg:aspect-[492/510] lg:rounded-[1.2632cqw] lg:p-[1.3684cqw] lg:pt-[1.5263cqw]"

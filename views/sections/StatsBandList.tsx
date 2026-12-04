@@ -86,7 +86,7 @@ export function StatsBandList({ items }: { items: StatItemModel[] }) {
                   </p>
                 </div>
                 <p
-                  className={`mt-[10px] font-sans text-base font-semibold capitalize leading-[1.2] text-heading transition-[opacity,transform] lg:text-[18px] ${EASE} ${isActive ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'}`}
+                  className={`mt-[10px] font-sans text-base font-semibold capitalize leading-[1.2] text-heading transition-[opacity,transform] lg:text-[18px] ${EASE} ${isActive ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0 max-lg:translate-y-0 max-lg:opacity-100'}`}
                 >
                   {item.label}
                 </p>
