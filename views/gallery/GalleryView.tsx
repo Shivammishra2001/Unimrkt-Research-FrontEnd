@@ -91,17 +91,17 @@ function GalleryLightbox({
         <ChevronIcon className="size-5" aria-hidden="true" />
       </button>
 
-      <div
-        className="relative max-h-[85vh] w-full max-w-5xl"
-        style={{ aspectRatio: `${image.width} / ${image.height}` }}
-        onClick={(e) => e.stopPropagation()}
-      >
+      {/* Intrinsic width/height + viewport caps: the whole photo is always
+          visible (letterboxed by the backdrop, never cropped), whatever its
+          orientation or the screen size. */}
+      <div className="relative flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
         <Image
           src={image.src}
           alt={image.alt}
-          fill
-          sizes="(min-width: 1024px) 80vw, 100vw"
-          className="rounded-2xl object-contain"
+          width={image.width}
+          height={image.height}
+          sizes="92vw"
+          className="h-auto max-h-[85vh] w-auto max-w-[92vw] rounded-2xl object-contain"
           placeholder="blur"
           blurDataURL={image.blurDataURL ?? shimmer(image.width, image.height, '#111')}
         />
@@ -147,30 +147,25 @@ export function GalleryView({ data, globalBands, page = {} }: { data: GalleryDat
 
   return (
     <>
-      {/* Hero — Figma 827:7965: 768px, #040112 base, two 70%-opacity photo
-          layers at their Figma offsets (clipped by the section), a 40%
+      {/* Hero — Figma 827:7965: #040112 base, a 70%-opacity photo, a 40%
           #010913 wash, a left-to-right dark gradient and a top fade that
-          sits under the navbar. */}
-      <section className="relative w-full overflow-hidden bg-[#040112] text-white lg:h-[768px]">
+          sits under the navbar. The photo is a single object-cover layer
+          (not the Figma 2163px fixed-offset crop, which cut the subjects
+          off on 1280px laptops) with its focal point on the two people at
+          the laptop (~62% across, ~45% down the source image). Height is
+          a fluid min-h ramp so the hero fits short laptop viewports. */}
+      <section className="relative flex min-h-[480px] w-full flex-col justify-end overflow-hidden bg-[#040112] text-white sm:min-h-[540px] lg:min-h-[580px] xl:min-h-[640px] 2xl:min-h-[720px]">
         <Image
           src={heroSrc}
           alt=""
           priority
-          width={2163}
-          height={1227}
-          sizes="2163px"
-          className="pointer-events-none absolute left-[-31px] top-[-249px] hidden max-w-none opacity-70 lg:block"
-        />
-        <Image
-          src={heroSrc}
-          alt=""
           fill
           sizes="100vw"
-          className="object-cover object-[60%_center] opacity-70 lg:hidden"
+          className="pointer-events-none object-cover object-[62%_center] opacity-70 sm:object-[65%_45%]"
         />
         <div className="absolute inset-0 bg-[#010913]/40" aria-hidden="true" />
         <div
-          className="absolute inset-y-0 left-0 w-full opacity-70 lg:w-[1064px]"
+          className="absolute inset-y-0 left-0 w-full opacity-70 lg:w-[62%] lg:max-w-[1064px]"
           style={{ backgroundImage: 'linear-gradient(to right, #02050e 37%, rgba(2,5,14,0) 100%)' }}
           aria-hidden="true"
         />
@@ -179,7 +174,7 @@ export function GalleryView({ data, globalBands, page = {} }: { data: GalleryDat
           style={{ backgroundImage: 'linear-gradient(to bottom, #06070d 37%, rgba(6,7,13,0) 100%)' }}
           aria-hidden="true"
         />
-        <div className="relative z-10 mx-auto w-full max-w-[1466px] px-4 pb-16 pt-36 sm:px-6 lg:px-8 lg:pb-0 lg:pt-[303px] min-[1500px]:px-0">
+        <div className="relative z-10 mx-auto w-full max-w-[1466px] px-4 pb-14 pt-32 sm:px-6 sm:pb-16 lg:px-8 lg:pb-[72px] lg:pt-40 min-[1500px]:px-0">
           <p className="inline-flex h-10 w-[178px] items-center gap-3 whitespace-nowrap rounded-lg border border-white/10 bg-white/10 px-[17px] py-[9px] font-sans text-[13px] font-bold uppercase leading-[15.6px] tracking-[3px] text-white backdrop-blur-[2px]">
             <span className="size-2 shrink-0 rounded-full bg-[#a82c31]" aria-hidden="true" />
             {page.heroEyebrow ?? 'Our Gallery'}
@@ -244,14 +239,14 @@ export function GalleryView({ data, globalBands, page = {} }: { data: GalleryDat
                     type="button"
                     onClick={() => setLightboxIndex(globalIndex)}
                     aria-label={`Open ${image.alt}`}
-                    className="group relative aspect-[516/370] w-full overflow-hidden rounded-[30px]"
+                    className="group relative aspect-[3/2] w-full overflow-hidden rounded-[20px] sm:rounded-[30px]"
                   >
                     <Image
                       src={image.src}
                       alt={image.alt}
                       fill
                       sizes="(min-width: 1700px) 516px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                      className="object-cover transform-gpu transition-transform duration-[1000ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] will-change-transform group-hover:scale-110"
+                      className="object-cover object-[center_30%] transform-gpu transition-transform duration-[1000ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] will-change-transform group-hover:scale-110"
                       placeholder="blur"
                       blurDataURL={image.blurDataURL ?? shimmer(image.width, image.height)}
                       priority={i < 3}
