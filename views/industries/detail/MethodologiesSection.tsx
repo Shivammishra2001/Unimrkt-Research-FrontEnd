@@ -77,7 +77,7 @@ export function MethodologiesSection({ methodologies }: { methodologies: Resolve
                   >
                     {item.image && (
                       <div className="absolute inset-x-[10px] bottom-[23.31%] top-[10px] overflow-hidden rounded-[27px] bg-white">
-                        <StrapiImage image={item.image} sizes="(min-width: 1024px) 25vw, 50vw" fill className="object-cover" />
+                        <StrapiImage image={item.image} sizes="(min-width: 1024px) 25vw, 50vw" fill className="object-cover object-[center_30%]" />
                         <div className="absolute inset-0 bg-black/20" aria-hidden="true" />
                         {/* Figma 363:6477-6482 hover state: white panel with the logo watermark (#521e4f @ 10%) and centred copy; fades in over the photo. */}
                         {(item.description || HOVER_COPY[item.title.trim().toLowerCase()]) && (

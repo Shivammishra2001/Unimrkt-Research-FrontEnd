@@ -30,7 +30,10 @@ export function ServicesHero({
   const lines = content.heading.split('\n');
   return (
     <>
-      <section className="relative w-full overflow-hidden bg-[#040112] text-white lg:h-[768px]">
+      {/* Height: fluid min-h ramp shared by every inner-page hero (as on
+          /gallery) instead of a fixed 768px, so the hero fits short laptop
+          viewports (1280x645) and still grows with long copy. */}
+      <section className="relative w-full overflow-hidden bg-[#040112] text-white flex min-h-[480px] flex-col justify-end sm:min-h-[540px] lg:min-h-[580px] xl:min-h-[640px] 2xl:min-h-[720px]">
         <Image
           src={content.image?.src ?? HERO_SRC}
           alt=""
@@ -51,7 +54,7 @@ export function ServicesHero({
           style={{ backgroundImage: 'linear-gradient(to bottom, #06070d 37%, rgba(6,7,13,0) 100%)' }}
           aria-hidden="true"
         />
-        <div className="relative z-10 mx-auto w-full max-w-[1466px] px-4 pb-16 pt-36 sm:px-6 lg:px-8 lg:pb-0 lg:pt-[276px] min-[1500px]:px-0">
+        <div className="relative z-10 mx-auto w-full max-w-[1466px] px-4 pb-14 pt-32 sm:px-6 sm:pb-16 lg:px-8 lg:pb-[72px] lg:pt-40 min-[1500px]:px-0">
           <p className="inline-flex h-10 items-center gap-3 whitespace-nowrap rounded-lg border border-white/10 bg-white/10 px-[17px] py-[9px] font-sans text-[13px] font-bold uppercase leading-[15.6px] tracking-[3px] text-white backdrop-blur-[2px]">
             <span className="size-2 shrink-0 rounded-full bg-[#a82c31]" aria-hidden="true" />
             {content.eyebrow}

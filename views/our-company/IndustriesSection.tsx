@@ -24,7 +24,7 @@ export function IndustriesSection({ industries }: { industries: ResolvedOurCompa
         <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {industries.items.map((item) => (
             <div key={item.id} className="relative aspect-[384/480] overflow-hidden rounded-[30px] bg-[#01040c]">
-              {item.image && <StrapiImage image={item.image} sizes="(min-width: 1024px) 25vw, 50vw" fill className="object-cover" />}
+              {item.image && <StrapiImage image={item.image} sizes="(min-width: 1024px) 25vw, 50vw" fill className="object-cover object-[center_30%]" />}
               <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/90 to-transparent" aria-hidden="true" />
               <p className="absolute bottom-[13%] left-[12.5%] font-nav text-[21px] font-semibold leading-[1.33] text-white">
                 {item.title}

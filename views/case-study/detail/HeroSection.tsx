@@ -20,8 +20,8 @@ export function HeroSection({ detail }: { detail: ResolvedCaseStudyDetail }) {
           </div>
 
           {detail.hero.image && (
-            <div className="relative mx-auto mt-10 aspect-[1239/508] max-w-5xl overflow-hidden rounded-[40px] bg-slate-100">
-              <StrapiImage image={detail.hero.image} sizes="(min-width: 1024px) 1024px, 100vw" fill priority className="object-cover" />
+            <div className="relative mx-auto mt-10 aspect-[16/9] max-w-5xl sm:aspect-[2/1] lg:aspect-[1239/508] overflow-hidden rounded-[40px] bg-slate-100">
+              <StrapiImage image={detail.hero.image} sizes="(min-width: 1024px) 1024px, 100vw" fill priority className="object-cover object-[center_30%]" />
             </div>
           )}
         </div>

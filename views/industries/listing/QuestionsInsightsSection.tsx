@@ -35,7 +35,7 @@ export function QuestionsInsightsSection({ content }: { content: IndustriesPageC
       />
 
       <div className="mx-auto mt-12 flex w-full max-w-[1506px] flex-col gap-10 px-4 sm:px-6 lg:mt-[158.9px] lg:flex-row lg:gap-0 lg:px-8 min-[1560px]:px-0">
-        <div className="relative hidden aspect-[666/737] w-[clamp(340px,35vw,666px)] shrink-0 lg:block">
+        <div className="relative hidden aspect-[666/737] w-[clamp(340px,35vw,666px)] shrink-0 lg:block lg:self-start">
           {/* Figma 1384:26950 renders as a light, transparent-cornered glass panel with a dot grid
               (the #1a3546 base only shows through the hard-light layer), so its render is used as-is. */}
           <Image src={content.backgroundImage?.src ?? '/images/industries/woman-panel-bg.png'} alt="" width={668} height={739} sizes="668px" className="absolute inset-0 size-full" />

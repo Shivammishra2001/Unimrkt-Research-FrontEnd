@@ -35,13 +35,13 @@ export function ContentBlock({ eyebrow, heading, body, cta, image, frame, imageS
           <div className="absolute left-[4.85%] top-[8.72%] h-[86.63%] w-[90.3%] overflow-hidden rounded-full bg-[#fbf1f1]">
             <div className="absolute -left-[8.89%] -top-[10.07%] h-[110.07%] w-[124.5%] overflow-hidden">
               <div className="absolute -top-[13.07%] left-0 h-[113.07%] w-full">
-                <StrapiImage image={image} sizes="(min-width: 1024px) 742px, 90vw" fill className="object-cover" />
+                <StrapiImage image={image} sizes="(min-width: 1024px) 742px, 90vw" fill className="object-cover object-[center_30%]" />
               </div>
             </div>
           </div>
           <div className="pointer-events-none absolute left-[4.85%] top-0 h-[56.25%] w-[88.64%] overflow-hidden">
             <div className="absolute -left-[9.06%] -top-[22.13%] h-[191.49%] w-[126.84%]">
-              <StrapiImage image={image} sizes="(min-width: 1024px) 742px, 90vw" fill className="object-cover" />
+              <StrapiImage image={image} sizes="(min-width: 1024px) 742px, 90vw" fill className="object-cover object-[center_30%]" />
             </div>
           </div>
         </>

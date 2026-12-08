@@ -22,7 +22,7 @@ export function BlogListCard({ post, priority = false }: { post: BlogSummary; pr
 
       <div className="absolute left-[22px] right-[21px] top-[23px] h-[260px] overflow-hidden rounded-[20px] bg-slate-100">
         {post.coverImage ? (
-          <StrapiImage image={post.coverImage} sizes="(min-width: 1700px) 469px, (min-width: 1024px) 30vw, 90vw" priority={priority} fill className="object-cover" />
+          <StrapiImage image={post.coverImage} sizes="(min-width: 1700px) 469px, (min-width: 1024px) 30vw, 90vw" priority={priority} fill className="object-cover object-[center_30%]" />
         ) : (
           // No featured image in the CMS: the brand gradient + wallpaper (the Home band's treatment) with the logo.
           <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-r from-[#6c2a4a] to-[#be2c28]" aria-hidden="true">

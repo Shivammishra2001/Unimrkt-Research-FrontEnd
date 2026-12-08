@@ -14,15 +14,15 @@ import type { ResolvedOurCompany } from './fallback';
 export function HeroSection({ hero }: { hero: ResolvedOurCompany['hero'] }) {
   return (
     <>
-      <section className="relative flex min-h-[480px] w-full flex-col justify-end overflow-hidden text-white sm:min-h-[560px] lg:min-h-[768px]">
+      <section className="relative flex min-h-[480px] w-full flex-col justify-end overflow-hidden text-white sm:min-h-[540px] lg:min-h-[580px] xl:min-h-[640px] 2xl:min-h-[720px]">
         {hero.image ? (
-          <StrapiImage image={hero.image} sizes="100vw" priority fill className="object-cover" />
+          <StrapiImage image={hero.image} sizes="100vw" priority fill className="object-cover object-[center_30%]" />
         ) : (
           <div className="absolute inset-0 bg-[#040112]" aria-hidden="true" />
         )}
         <div className="absolute inset-0 bg-gradient-to-r from-[#040112] via-[#040112]/75 to-[#040112]/40" />
         <div className="absolute inset-0 bg-[#040112]/35" />
-        <div className="relative z-10 mx-auto w-full max-w-container px-4 pb-16 pt-32 sm:px-6 lg:px-8 lg:pb-[70px] lg:pt-40">
+        <div className="relative z-10 mx-auto w-full max-w-container px-4 pb-14 pt-32 sm:px-6 sm:pb-16 lg:px-8 lg:pb-[72px] lg:pt-40">
           <p className="inline-flex items-center gap-3 rounded-lg border border-white/10 bg-white/10 px-[17px] py-[9px] backdrop-blur-[2px] font-sans text-[13px] font-bold uppercase tracking-[3px] text-white">
             <span className="size-2 shrink-0 rounded-full bg-brand-600" aria-hidden="true" />
             {hero.eyebrow}

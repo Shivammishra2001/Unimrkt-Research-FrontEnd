@@ -9,11 +9,14 @@ import type { ResolvedContact } from './fallback';
 export function HeroSection({ hero }: { hero: ResolvedContact['hero'] }) {
   return (
     <>
-      <section className="relative w-full bg-[#040112] text-white lg:min-h-[768px]">
+      {/* Height: fluid min-h ramp shared by every inner-page hero (as on
+          /gallery) instead of a fixed 768px, so the hero fits short laptop
+          viewports (1280x645) and still grows with long copy. */}
+      <section className="relative w-full bg-[#040112] text-white flex min-h-[480px] flex-col justify-end sm:min-h-[540px] lg:min-h-[580px] xl:min-h-[640px] 2xl:min-h-[720px]">
         <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
           {/* Figma 640:11255: the raw 1984x1181 photo at (0, -117) in the 1900x768 frame, 70%. Strapi's Hero Image when set
               (seed:approved-media swaps the old pre-darkened export for this raw photo), else the local copy. */}
-          <div className="absolute left-0 top-[-15.2%] h-[153.8%] w-[104.4%] opacity-70">
+          <div className="absolute inset-0 opacity-70">
             <Image src={hero.image?.src ?? '/images/contact/contact-hero-photo.jpg'} alt="" fill priority sizes="100vw" className="object-cover object-right" />
           </div>
           <div className="absolute inset-0 bg-[#010913]/40" />
@@ -26,7 +29,7 @@ export function HeroSection({ hero }: { hero: ResolvedContact['hero'] }) {
             style={{ backgroundImage: 'linear-gradient(to bottom, #06070d 37%, rgba(6,7,13,0) 100%)' }}
           />
         </div>
-        <div className="relative z-10 mx-auto w-full max-w-[1466px] px-4 pb-16 pt-36 sm:px-6 lg:px-8 lg:pb-16 lg:pt-[261px] min-[1500px]:px-0">
+        <div className="relative z-10 mx-auto w-full max-w-[1466px] px-4 pb-14 pt-32 sm:px-6 sm:pb-16 lg:px-8 lg:pb-[72px] lg:pt-40 min-[1500px]:px-0">
           <p className="inline-flex h-10 items-center gap-3 whitespace-nowrap rounded-lg border border-white/10 bg-white/10 px-[17px] py-[9px] font-sans text-[13px] font-bold uppercase leading-[15.6px] tracking-[3px] text-white backdrop-blur-[2px]">
             <span className="size-2 shrink-0 rounded-full bg-[#a82c31]" aria-hidden="true" />
             {hero.eyebrow}

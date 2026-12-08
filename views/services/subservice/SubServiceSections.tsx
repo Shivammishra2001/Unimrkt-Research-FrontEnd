@@ -60,7 +60,7 @@ export function IntroSection({ intro }: { intro: SubServiceContent['intro'] }) {
           </div>
         </div>
         <div className="relative mx-auto aspect-[673/541] w-full max-w-[673px] overflow-hidden rounded-[24px] bg-[#01040c] lg:rounded-[30px]">
-          <Image src={intro.image.src} alt={intro.image.alt} fill sizes="(min-width: 1024px) 700px, 100vw" className="object-cover" />
+          <Image src={intro.image.src} alt={intro.image.alt} fill sizes="(min-width: 1024px) 700px, 100vw" className="object-cover object-[center_30%]" />
         </div>
       </div>
     </section>

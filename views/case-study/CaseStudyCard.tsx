@@ -19,7 +19,7 @@ export function CaseStudyCard({ caseStudy, priority = false, sizes }: { caseStud
       className="group flex h-full w-full flex-col overflow-hidden rounded-blog border border-card-border bg-white shadow-blog transition-shadow duration-300 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
     >
       <div className="relative m-4 aspect-[469/260] shrink-0 overflow-hidden rounded-2xl bg-slate-100 mb-0">
-        {caseStudy.coverImage && <StrapiImage image={caseStudy.coverImage} sizes={sizes} priority={priority} fill className="object-cover" />}
+        {caseStudy.coverImage && <StrapiImage image={caseStudy.coverImage} sizes={sizes} priority={priority} fill className="object-cover object-[center_30%]" />}
         <span className="absolute bottom-3 left-3 rounded-[2px] bg-ink2 px-[10px] py-[10px] font-sans text-xs font-medium leading-[1.5] text-white">
           {caseStudy.category}
         </span>

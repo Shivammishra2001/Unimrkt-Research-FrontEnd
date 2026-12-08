@@ -12,12 +12,15 @@ import type { ResolvedIndustryDetail } from './fallback';
 export function DetailHero({ hero, title }: { hero: ResolvedIndustryDetail['hero']; title: string }) {
   return (
     <>
-      <section className="relative w-full bg-[#040112] text-white lg:min-h-[768px]">
+      {/* Height: fluid min-h ramp shared by every inner-page hero (as on
+          /gallery) instead of a fixed 768px, so the hero fits short laptop
+          viewports (1280x645) and still grows with long copy. */}
+      <section className="relative w-full bg-[#040112] text-white flex min-h-[480px] flex-col justify-end sm:min-h-[540px] lg:min-h-[580px] xl:min-h-[640px] 2xl:min-h-[720px]">
         {/* Backdrop layers are clipped by their own wrapper so the section can grow with long titles without clipping the copy. */}
         <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-        {/* 384:6237 — photo at 70%, drawn 2300x998 and cropped to the 1900x768 frame (zoomed ~1.2x, mirrored as drawn: the frame is rotated 180° and flipped). */}
+        {/* 384:6237 — photo at 70%, mirrored as drawn (the frame is rotated 180° and flipped). Figma's extra ~1.2x zoom is dropped so less of the subject is cropped on short heroes. */}
         {hero.image && (
-          <StrapiImage image={hero.image} sizes="100vw" priority fill className="origin-center object-cover opacity-70 [object-position:49%_57%] [transform:scale(-1.21,1.21)]" />
+          <StrapiImage image={hero.image} sizes="100vw" priority fill className="origin-center object-cover opacity-70 [object-position:49%_57%] -scale-x-100" />
         )}
         {/* 384:6238 — #010913 wash at 40%. */}
         <div className="absolute inset-0 bg-[#010913]/40" aria-hidden="true" />
@@ -33,7 +36,7 @@ export function DetailHero({ hero, title }: { hero: ResolvedIndustryDetail['hero
           aria-hidden="true"
         />
         </div>
-        <div className="relative z-10 mx-auto w-full max-w-[1466px] px-4 pb-16 pt-36 sm:px-6 lg:px-8 lg:pb-16 lg:pt-[276px] min-[1500px]:px-0">
+        <div className="relative z-10 mx-auto w-full max-w-[1466px] px-4 pb-14 pt-32 sm:px-6 sm:pb-16 lg:px-8 lg:pb-[72px] lg:pt-40 min-[1500px]:px-0">
           {/* Wraps (and tightens its tracking) on narrow phones instead of running past the viewport. */}
           <p className="inline-flex min-h-10 max-w-full items-center gap-3 rounded-lg border border-white/10 bg-white/10 px-[17px] py-[9px] font-sans text-[13px] font-bold uppercase leading-[15.6px] tracking-[2px] text-white backdrop-blur-[2px] sm:whitespace-nowrap sm:tracking-[3px]">
             <span className="size-2 shrink-0 rounded-full bg-[#a82c31]" aria-hidden="true" />

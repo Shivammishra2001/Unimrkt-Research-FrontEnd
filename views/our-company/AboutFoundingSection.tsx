@@ -19,7 +19,7 @@ export function AboutFoundingSection({ about }: { about: ResolvedOurCompany['abo
             <p className="mt-6 text-base leading-[1.9] text-heading/80">{about.body}</p>
           </div>
           <div className="relative aspect-[673/541] overflow-hidden rounded-[24px] bg-slate-100">
-            {about.image && <StrapiImage image={about.image} sizes="(min-width: 1024px) 50vw, 100vw" fill className="object-cover" />}
+            {about.image && <StrapiImage image={about.image} sizes="(min-width: 1024px) 50vw, 100vw" fill className="object-cover object-[center_30%]" />}
           </div>
         </div>
       </Container>

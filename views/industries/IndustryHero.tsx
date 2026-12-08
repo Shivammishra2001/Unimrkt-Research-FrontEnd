@@ -14,24 +14,20 @@ export function IndustryHero({ content }: { content: IndustriesPageContent['hero
   const heroSrc = content.image?.src ?? '/images/industries/hero.webp';
   return (
     <>
-      <section className="relative w-full overflow-hidden bg-[#040112] text-white lg:h-[768px]">
-        <Image
-          src={heroSrc}
-          alt=""
-          priority
-          width={2645}
-          height={1487}
-          sizes="2645px"
-          className="pointer-events-none absolute left-[3.95px] top-[-70.25px] hidden max-w-none opacity-70 lg:block"
-        />
-        <Image src={heroSrc} alt="" fill sizes="100vw" className="object-cover object-[60%_center] opacity-70 lg:hidden" />
+      {/* Height: fluid min-h ramp shared by every inner-page hero (as on
+          /gallery) instead of a fixed 768px, so the hero fits short laptop
+          viewports (1280x645) and still grows with long copy. */}
+      <section className="relative w-full overflow-hidden bg-[#040112] text-white flex min-h-[480px] flex-col justify-end sm:min-h-[540px] lg:min-h-[580px] xl:min-h-[640px] 2xl:min-h-[720px]">
+        {/* One responsive cover layer focused on the globe (~55-65% across); the
+            old fixed 2645px laptop layer showed only empty space at 1280px. */}
+        <Image src={heroSrc} alt="" priority fill sizes="100vw" className="pointer-events-none object-cover object-[62%_center] opacity-70" />
         <div className="absolute inset-0 bg-[#010913]/40" aria-hidden="true" />
         <div
           className="absolute inset-x-0 top-0 h-[255px] opacity-[0.85]"
           style={{ backgroundImage: 'linear-gradient(to bottom, #06070d 37%, rgba(6,7,13,0) 100%)' }}
           aria-hidden="true"
         />
-        <div className="relative z-10 mx-auto w-full max-w-[1466px] px-4 pb-16 pt-36 sm:px-6 lg:px-8 lg:pb-0 lg:pt-[276px] min-[1500px]:px-0">
+        <div className="relative z-10 mx-auto w-full max-w-[1466px] px-4 pb-14 pt-32 sm:px-6 sm:pb-16 lg:px-8 lg:pb-[72px] lg:pt-40 min-[1500px]:px-0">
           <p className="inline-flex h-10 w-[273px] items-center gap-3 whitespace-nowrap rounded-lg border border-white/10 bg-white/10 px-[17px] py-[9px] font-sans text-[13px] font-bold uppercase leading-[15.6px] tracking-[3px] text-white backdrop-blur-[2px]">
             <span className="size-2 shrink-0 rounded-full bg-[#a82c31]" aria-hidden="true" />
             {content.eyebrow}

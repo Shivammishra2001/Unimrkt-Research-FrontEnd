@@ -113,14 +113,14 @@ export function BlogDetailView({
             {formatDate(post.publishedAt)}
           </p>
 
-          <div className="relative mx-auto mt-8 aspect-[1239/508] w-full max-w-[1239px] overflow-hidden rounded-[24px] bg-[#d9d9d9] lg:rounded-[40px] min-[1700px]:left-[16.5px]">
+          <div className="relative mx-auto mt-8 aspect-[16/9] w-full sm:aspect-[2/1] lg:aspect-[1239/508] max-w-[1239px] overflow-hidden rounded-[24px] bg-[#d9d9d9] lg:rounded-[40px] min-[1700px]:left-[16.5px]">
             {post.coverImage && (
               <StrapiImage
                 image={post.coverImage}
                 sizes="(min-width: 1024px) 1239px, 100vw"
                 priority
                 fill
-                className="object-cover [object-position:50%_74%]"
+                className="object-cover object-[center_30%]"
               />
             )}
           </div>
