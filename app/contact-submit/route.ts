@@ -84,7 +84,12 @@ export async function POST(request: NextRequest) {
   try {
     const res = await fetch(`${API_BASE_URL}/contact-submissions`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        // Pass the visitor's forwarding chain through so Strapi's per-IP form rate limit
+        // (backend src/middlewares/form-rate-limit.ts) sees the real client, not this server.
+        ...(request.headers.get('x-forwarded-for') ? { 'X-Forwarded-For': request.headers.get('x-forwarded-for') as string } : {}),
+      },
       body: JSON.stringify({ data: { name, email, phone: phone || undefined, company: company || undefined, service: service || undefined, message: message || undefined, source } }),
     });
 
