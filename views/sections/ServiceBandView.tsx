@@ -152,9 +152,9 @@ function ServiceCard({
   // upward (bottom anchored) to EXPANDED_H, the description fades/slides in and the arrow swaps to the red button.
   const shell = desktop
     ? `h-[var(--h)] w-[var(--w)] shrink-0 p-0 transition-[height] duration-300 ease-in-out hover:h-[var(--hx)] data-[active=true]:h-[var(--hx)] focus-visible:h-[var(--hx)] ${
-        variant === 'slot' ? 'absolute bottom-[0.0526cqw] left-[var(--l)]' : 'snap-start'
+        variant === 'slot' ? 'absolute bottom-[0.0526cqw] left-[var(--l)]' : 'relative snap-start'
       }`
-    : 'min-h-[155px] w-[min(78vw,320px)] shrink-0 snap-start p-6 sm:w-[calc((100%_-_16px)/2)] md:min-h-[172px] lg:w-[calc((100%_-_48px)/4)]';
+    : 'relative min-h-[155px] w-[min(78vw,320px)] shrink-0 snap-start p-6 sm:w-[calc((100%_-_16px)/2)] md:min-h-[172px] lg:w-[calc((100%_-_48px)/4)]';
 
   return (
     <a
@@ -177,7 +177,7 @@ function ServiceCard({
         if (pointer.current.type === 'touch' && !pointer.current.wasActive) e.preventDefault();
         onActivate();
       }}
-      className={`group pointer-events-auto relative z-10 flex cursor-pointer select-none flex-col justify-end gap-3 rounded-t-[5px] bg-[#160415]/50 backdrop-blur-glass motion-reduce:transition-none ${shell}`}
+      className={`group pointer-events-auto z-10 flex cursor-pointer select-none flex-col justify-end gap-3 rounded-t-[5px] bg-[#160415]/50 backdrop-blur-glass motion-reduce:transition-none ${shell}`}
       style={desktop ? ({ ...geometry({ l: LEFT_SLOT, w: CARD.w, h: CARD.h }), '--hx': cq(EXPANDED_H) } as CSSProperties) : undefined}
     >
       <span className="absolute inset-0 rounded-t-[5px] bg-white/[0.07] backdrop-blur-[12px]" aria-hidden="true" />
