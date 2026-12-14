@@ -166,9 +166,9 @@ function useRail() {
 function RailArrows({ rail, show, className = '', style }: { rail: ReturnType<typeof useRail>; show: boolean; className?: string; style?: CSSProperties }) {
   if (!show && !rail.overflow) return null;
   const btn =
-    'flex size-11 items-center justify-center rounded-full bg-white text-[#160415] shadow-[0_4px_18px_rgba(0,0,0,0.35)] transition-[background-color,color,opacity,transform] duration-200 hover:scale-105 hover:bg-[#cc1f1f] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#160415] disabled:cursor-default disabled:opacity-40 disabled:hover:scale-100 disabled:hover:bg-white disabled:hover:text-[#160415] motion-reduce:transition-none';
+    'flex size-11 items-center justify-center rounded-full border border-[#160415]/15 bg-white text-[#160415] shadow-[0_2px_10px_rgba(22,4,21,0.10)] transition-[background-color,border-color,color,opacity,transform] duration-200 hover:scale-105 hover:border-[#cc1f1f] hover:bg-[#cc1f1f] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#cc1f1f] focus-visible:ring-offset-2 disabled:cursor-default disabled:opacity-35 disabled:hover:scale-100 disabled:hover:border-[#160415]/15 disabled:hover:bg-white disabled:hover:text-[#160415] motion-reduce:transition-none';
   return (
-    <div className={`pointer-events-auto z-30 gap-3 ${className}`} style={style}>
+    <div className={`items-center justify-end gap-3 ${className}`} style={style}>
       <button type="button" className={btn} aria-label="Previous services" disabled={rail.edges.start} onClick={() => rail.scrollByCards(-1)}>
         <ChevronLeft className="size-6" strokeWidth={2.5} aria-hidden="true" />
       </button>
@@ -298,6 +298,7 @@ export function ServiceBandView({ block }: { block: ServiceBandModel; index: num
   );
 
   return (
+    <>
     <section id={block.anchorId} className="relative overflow-hidden bg-[#0b0c0e] text-white xl:[container-type:inline-size]">
       {block.background && (
         <div
@@ -367,12 +368,6 @@ export function ServiceBandView({ block }: { block: ServiceBandModel; index: num
             {rest.map((item) => card(item, 'rail'))}
           </div>
         )}
-        <RailArrows
-          rail={desktopRail}
-          show={many}
-          className="absolute right-[var(--r)] hidden xl:flex"
-          style={{ '--r': cq(RAIL.padR + 20), bottom: `calc(${cq(EXPANDED_H)} + ${RAIL_HEADROOM})` } as CSSProperties}
-        />
 
         {/* Below xl: one snap carousel of every card, under the panel. pt-6 is the gap to the panel and headroom for
             the button glow; the track's height is auto, so a card growing on hover is never clipped. */}
@@ -385,8 +380,15 @@ export function ServiceBandView({ block }: { block: ServiceBandModel; index: num
         >
           {block.items.map((item) => card(item, 'touch'))}
         </div>
-        <RailArrows rail={touchRail} show={many} className="mt-5 flex justify-end xl:hidden" />
       </div>
     </section>
+    {/* Prev / next live in the white strip under the band, right edge on the rightmost card's right edge
+        (canvas x1891 at xl = the rail's right padding; the band's side padding below xl). Each set renders only
+        when its row can scroll, so no empty strip is added otherwise. */}
+    <div className="bg-white px-4 sm:px-6 xl:px-0 xl:[container-type:inline-size]">
+      <RailArrows rail={desktopRail} show={many} className="hidden pb-2 pt-4 xl:flex xl:pr-[var(--pr)]" style={{ '--pr': cq(RAIL.padR) } as CSSProperties} />
+      <RailArrows rail={touchRail} show={many} className="flex pb-2 pt-4 xl:hidden" />
+    </div>
+    </>
   );
 }
