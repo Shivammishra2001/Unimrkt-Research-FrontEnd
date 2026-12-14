@@ -94,13 +94,13 @@ const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : use
 
 const WHEEL_COOLDOWN_MS = 450;
 /** Time each row stays selected before the hero advances on its own. */
-const AUTO_ADVANCE_MS = 4000;
+const AUTO_ADVANCE_MS = 3000;
 /** Row motion along the arc: ease-out-expo, so each advance glides into the beam rather than stopping hard. */
 const ROW_EASE = 'duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)]';
-/** The opening slide holds longer: its headline is the page's LCP element, and a crossfade during page load would make
- * the next headline a new, later LCP candidate (and a late Speed Index change). After the first advance — or any
- * manual pick — the normal AUTO_ADVANCE_MS rhythm applies. */
-const FIRST_AUTO_ADVANCE_MS = 9000;
+/** The opening slide holds a little longer (product decision 2026-12-14: 4s, down from 9s). Its headline is the page's
+ * LCP element, so this can let a later headline become a new LCP candidate in lab tests — accepted for a livelier hero.
+ * After the first advance — or any manual pick — the normal AUTO_ADVANCE_MS rhythm applies. */
+const FIRST_AUTO_ADVANCE_MS = 4000;
 
 /**
  * blocks.hero, `mediaAlignment: 'background'` — Figma 1794:16926. A full-bleed
