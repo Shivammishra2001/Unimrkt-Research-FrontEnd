@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/views/ui/Button';
 import { LoopingVideo } from '@/views/ui/LoopingVideo';
 import { SendArrowIcon } from '@/views/ui/icons/SendArrowIcon';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CSSProperties, DragEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { cq, geometry } from '@/views/ui/stage';
 import type { ServiceBandItemModel, ServiceBandModel } from '@/models/domain';
@@ -27,8 +28,10 @@ const EXPANDED_H = 250;
 const RAIL_HEADROOM = '5rem';
 
 /**
- * Horizontal scroller state: arrow-edge flags, step-by-card arrows, and mouse drag-to-scroll (touch and
- * trackpads scroll natively). Snap is suspended while dragging and the track settles on the nearest card.
+ * Horizontal scroller state: arrow-edge flags, step-by-card arrows, mouse drag-to-scroll, and a plain vertical
+ * mouse wheel mapped to an eased horizontal scroll (touch, trackpad and shift+wheel scroll natively). The wheel only
+ * takes over while the row can still move in that direction — at either end it lets the page scroll. Snap is
+ * suspended (data-dragging) while dragging / wheeling and the track then settles on the nearest card.
  */
 function useRail() {
   const ref = useRef<HTMLDivElement>(null);
@@ -43,14 +46,62 @@ function useRail() {
     setEdges({ start: t.scrollLeft <= 2, end: t.scrollLeft >= max - 2 });
   }, []);
 
+  // Card snap positions are multiples of one step (the track's scroll-padding equals its padding-left).
+  const settle = (t: HTMLElement, x: number) => {
+    const s = step();
+    const max = t.scrollWidth - t.clientWidth;
+    if (s <= 0) return;
+    t.scrollTo({ left: x >= max - 1 ? max : Math.min(Math.round(x / s) * s, max), behavior: 'smooth' });
+  };
+
   useEffect(() => {
     const t = ref.current;
     if (!t) return undefined;
+    let target = 0;
+    let raf = 0;
+    let idle: ReturnType<typeof setTimeout> | undefined;
+    const animate = () => {
+      const diff = target - t.scrollLeft;
+      if (Math.abs(diff) <= 1) {
+        t.scrollLeft = target;
+        raf = 0;
+        return;
+      }
+      t.scrollLeft += Math.sign(diff) * Math.max(1, Math.abs(diff) * 0.2);
+      raf = requestAnimationFrame(animate);
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return; // pinch / browser zoom
+      if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; // horizontal trackpad / shift+wheel: native
+      const max = t.scrollWidth - t.clientWidth;
+      if (max <= 1) return;
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? t.clientWidth : 1;
+      const dy = e.deltaY * unit;
+      const from = raf ? target : t.scrollLeft;
+      if ((dy < 0 && from <= 0) || (dy > 0 && from >= max - 1)) return; // at the end: let the page scroll
+      e.preventDefault();
+      t.dataset.dragging = 'true';
+      target = Math.min(max, Math.max(0, from + dy));
+      if (!raf) raf = requestAnimationFrame(animate);
+      if (idle) clearTimeout(idle);
+      idle = setTimeout(() => {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        delete t.dataset.dragging;
+        settle(t, target);
+      }, 180);
+    };
+    t.addEventListener('wheel', onWheel, { passive: false });
     update();
     const ro = new ResizeObserver(update);
     ro.observe(t);
     Array.from(t.children).forEach((c) => ro.observe(c));
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      t.removeEventListener('wheel', onWheel);
+      if (idle) clearTimeout(idle);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [update]);
 
   const step = () => {
@@ -88,8 +139,7 @@ function useRail() {
       const t = e.currentTarget;
       if (t.hasPointerCapture(e.pointerId)) t.releasePointerCapture(e.pointerId);
       delete t.dataset.dragging;
-      const s = step();
-      if (s > 0) t.scrollTo({ left: Math.round(t.scrollLeft / s) * s, behavior: 'smooth' });
+      settle(t, t.scrollLeft);
       // A drag must not also follow the link under the pointer.
       suppressClick.current = true;
       setTimeout(() => {
@@ -112,17 +162,18 @@ function useRail() {
   return { ref, edges, overflow: !(edges.start && edges.end), scrollByCards, handlers };
 }
 
-function RailArrows({ rail, className = '', style }: { rail: ReturnType<typeof useRail>; className?: string; style?: CSSProperties }) {
-  if (!rail.overflow) return null;
+/** Prev / next controls — shown whenever the row can scroll (or the band has more than 4 services). */
+function RailArrows({ rail, show, className = '', style }: { rail: ReturnType<typeof useRail>; show: boolean; className?: string; style?: CSSProperties }) {
+  if (!show && !rail.overflow) return null;
   const btn =
-    'flex size-10 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white backdrop-blur-[12px] transition-[background-color,opacity] duration-300 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-default disabled:opacity-35 disabled:hover:bg-white/[0.06] motion-reduce:transition-none';
+    'flex size-11 items-center justify-center rounded-full bg-white text-[#160415] shadow-[0_4px_18px_rgba(0,0,0,0.35)] transition-[background-color,color,opacity,transform] duration-200 hover:scale-105 hover:bg-[#cc1f1f] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#160415] disabled:cursor-default disabled:opacity-40 disabled:hover:scale-100 disabled:hover:bg-white disabled:hover:text-[#160415] motion-reduce:transition-none';
   return (
-    <div className={`z-20 gap-2 ${className}`} style={style}>
+    <div className={`pointer-events-auto z-30 gap-3 ${className}`} style={style}>
       <button type="button" className={btn} aria-label="Previous services" disabled={rail.edges.start} onClick={() => rail.scrollByCards(-1)}>
-        <SendArrowIcon className="size-4 -rotate-[135deg]" aria-hidden="true" />
+        <ChevronLeft className="size-6" strokeWidth={2.5} aria-hidden="true" />
       </button>
-      <button type="button" className={btn} aria-label="More services" disabled={rail.edges.end} onClick={() => rail.scrollByCards(1)}>
-        <SendArrowIcon className="size-4 rotate-45" aria-hidden="true" />
+      <button type="button" className={btn} aria-label="Next services" disabled={rail.edges.end} onClick={() => rail.scrollByCards(1)}>
+        <ChevronRight className="size-6" strokeWidth={2.5} aria-hidden="true" />
       </button>
     </div>
   );
@@ -233,6 +284,7 @@ export function ServiceBandView({ block }: { block: ServiceBandModel; index: num
   const desktopRail = useRail();
   const touchRail = useRail();
   const [first, ...rest] = block.items;
+  const many = block.items.length > 4;
 
   const card = (item: ServiceBandItemModel, variant: CardVariant) => (
     <ServiceCard
@@ -317,6 +369,7 @@ export function ServiceBandView({ block }: { block: ServiceBandModel; index: num
         )}
         <RailArrows
           rail={desktopRail}
+          show={many}
           className="absolute right-[var(--r)] hidden xl:flex"
           style={{ '--r': cq(RAIL.padR + 20), bottom: `calc(${cq(EXPANDED_H)} + ${RAIL_HEADROOM})` } as CSSProperties}
         />
@@ -332,7 +385,7 @@ export function ServiceBandView({ block }: { block: ServiceBandModel; index: num
         >
           {block.items.map((item) => card(item, 'touch'))}
         </div>
-        <RailArrows rail={touchRail} className="mt-5 hidden justify-end lg:flex xl:hidden" />
+        <RailArrows rail={touchRail} show={many} className="mt-5 flex justify-end xl:hidden" />
       </div>
     </section>
   );
