@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import Image, { getImageProps } from 'next/image';
 import { Button } from '@/views/ui/Button';
@@ -89,9 +89,14 @@ const STEPS = [
   { gap: 'gap-[15px]', tile: 'size-10 rounded-[9px]', icon: 'size-6', shadow: TILE_SHADOW_SM, text: 'text-[18px]', tileOpacity: 'opacity-20', textOpacity: 'opacity-15' },
 ] as const;
 
+/** useLayoutEffect on the client (runs before paint), useEffect on the server (no SSR warning). */
+const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 const WHEEL_COOLDOWN_MS = 450;
 /** Time each row stays selected before the hero advances on its own. */
-const AUTO_ADVANCE_MS = 5000;
+const AUTO_ADVANCE_MS = 4000;
+/** Row motion along the arc: ease-out-expo, so each advance glides into the beam rather than stopping hard. */
+const ROW_EASE = 'duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)]';
 /** The opening slide holds longer: its headline is the page's LCP element, and a crossfade during page load would make
  * the next headline a new, later LCP candidate (and a late Speed Index change). After the first advance — or any
  * manual pick — the normal AUTO_ADVANCE_MS rhythm applies. */
@@ -102,7 +107,8 @@ const FIRST_AUTO_ADVANCE_MS = 9000;
  * background (looping muted video when one is available, else the photo), the
  * left-hand copy block and the right-hand selector list.
  *
- * The hero also advances on its own every AUTO_ADVANCE_MS and loops. It holds
+ * The hero also advances on its own every AUTO_ADVANCE_MS and loops (the row that wraps from one end of the arc to
+ * the other fades in at its new slot instead of popping). It holds
  * still while the pointer is over the copy/list, while a row has keyboard
  * focus, while the hero is off-screen or the tab is hidden, and for visitors
  * who prefer reduced motion. Any manual pick restarts the timer.
@@ -179,7 +185,14 @@ export function HeroSplash({
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return undefined;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.35 });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInView(entry.isIntersecting);
+        // Scrolling the hero away under a still pointer fires no pointerleave; don't come back paused.
+        if (!entry.isIntersecting) setHovered(false);
+      },
+      { threshold: 0.35 },
+    );
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
@@ -224,6 +237,25 @@ export function HeroSplash({
   useEffect(() => {
     prevDistances.current = distances;
   });
+
+  // A wrapped row jumps (transition-none) to the far end of the arc; fade it in there before paint so it never pops.
+  const prevActive = useRef(active);
+  useIsoLayoutEffect(() => {
+    const from = prevActive.current;
+    prevActive.current = active;
+    if (from === active || reduceMotion) return;
+    const circ = (i: number, a: number) => {
+      let d = i - a;
+      if (d > count / 2) d -= count;
+      else if (d < -count / 2) d += count;
+      return d;
+    };
+    rowRefs.current.forEach((el, i) => {
+      if (el && Math.abs(circ(i, active) - circ(i, from)) > count / 2) {
+        el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 650, delay: 150, easing: 'cubic-bezier(0.22,1,0.36,1)', fill: 'backwards' });
+      }
+    });
+  }, [active, count, reduceMotion]);
 
   // Keep the selected chip in view as the hero auto-advances (the strip is narrower than its chips on phones).
   // Scrolls only the strip itself — never the page.
@@ -344,24 +376,24 @@ export function HeroSplash({
                   aria-selected={isActive}
                   tabIndex={isActive ? 0 : -1}
                   onClick={() => select(i)}
-                  className={`group absolute flex items-center whitespace-nowrap text-left transition-[top,left,opacity] duration-500 ease-out focus-visible:outline-none motion-reduce:transition-none ${step.gap} ${
+                  className={`group absolute flex items-center whitespace-nowrap text-left transition-[top,left,opacity] ${ROW_EASE} focus-visible:outline-none motion-reduce:transition-none ${step.gap} ${
                     visible ? '' : 'pointer-events-none opacity-0'
                   } ${wrapped ? '!transition-none' : ''}`}
                   style={{ top, left: OFFSET_LEFT[distance] }}
                 >
                   <span
-                    className={`relative flex shrink-0 items-center justify-center bg-white/[0.06] transition-all duration-500 ease-out group-hover:opacity-100 group-focus-visible:ring-2 group-focus-visible:ring-white/60 motion-reduce:transition-none ${step.tile} ${step.tileOpacity}`}
+                    className={`relative flex shrink-0 items-center justify-center bg-white/[0.06] transition-all ${ROW_EASE} group-hover:opacity-100 group-focus-visible:ring-2 group-focus-visible:ring-white/60 motion-reduce:transition-none ${step.tile} ${step.tileOpacity}`}
                     aria-hidden="true"
                   >
                     {slide.icon && (
                       // next/image so a Strapi upload is fetched through the app (the CMS host is not browser-reachable on every
                       // deployment); the size still comes from the step classes.
-                      <Image src={slide.icon} alt="" width={64} height={64} className={`block transition-all duration-500 ease-out motion-reduce:transition-none ${step.icon}`} />
+                      <Image src={slide.icon} alt="" width={64} height={64} className={`block transition-all ${ROW_EASE} motion-reduce:transition-none ${step.icon}`} />
                     )}
                     <span className={`pointer-events-none absolute inset-0 rounded-[inherit] ${step.shadow}`} />
                   </span>
                   <span
-                    className={`font-bold capitalize leading-[1.2] tracking-[-1px] text-white transition-all duration-500 ease-out group-hover:opacity-100 motion-reduce:transition-none ${step.text} ${step.textOpacity}`}
+                    className={`font-bold capitalize leading-[1.2] tracking-[-1px] text-white transition-all ${ROW_EASE} group-hover:opacity-100 motion-reduce:transition-none ${step.text} ${step.textOpacity}`}
                   >
                     {slide.label}
                   </span>
