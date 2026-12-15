@@ -15,13 +15,28 @@ import { EcosystemTabsView } from './EcosystemTabsView';
  * a 50px / -2px heading, medium-weight body at 2.1 leading, and a white
  * button, in a 567px band. Every other CTA keeps the low-opacity backdrop. */
 export function CtaView({ block }: { block: CtaModel; index: number }) {
-  // The home "Global Research Panel" CTA is now the 2-tab ecosystem showcase (2026-12-15). Matched by its
-  // /#global-panel link or heading so every other CTA keeps rendering as before.
+  // Legacy path: a home "Global Research Panel" CTA that has not been migrated to blocks.ecosystem-tabs yet
+  // (npm run seed:ecosystem-tabs) still renders the ecosystem showcase, with its built-in default tabs.
+  // Matched by its /#global-panel link or heading so every other CTA keeps rendering as before.
   const isGlobalPanel =
     block.anchorId === 'global-panel' ||
     block.actions.some((a) => a.href.includes('global-panel')) ||
     /global research panel/i.test(block.heading);
-  if (isGlobalPanel) return <EcosystemTabsView block={block} />;
+  if (isGlobalPanel) {
+    return (
+      <EcosystemTabsView
+        block={{
+          kind: 'ecosystemTabs',
+          id: block.id,
+          theme: block.theme,
+          anchorId: block.anchorId ?? 'global-panel',
+          background: block.background,
+          backgroundVideo: block.backgroundVideo,
+          tabs: [],
+        }}
+      />
+    );
+  }
 
   const isPhotoPanel = block.theme === 'dark' && !!(block.background || block.backgroundVideo);
 

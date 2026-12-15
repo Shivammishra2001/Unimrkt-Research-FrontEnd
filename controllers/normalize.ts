@@ -461,6 +461,34 @@ export function normalizeBlock(block: StrapiBlock): BlockModel | undefined {
           }))
           .sort((a, b) => a.order - b.order),
       };
+    case 'blocks.ecosystem-tabs':
+      return {
+        kind: 'ecosystemTabs',
+        id,
+        anchorId: anchorId ?? 'global-panel',
+        theme,
+        // Image or mp4 upload; a video's src goes to `backgroundVideo`.
+        ...(block.background?.mime?.startsWith('video/')
+          ? { backgroundVideo: toBrowserMediaUrl(toImageModel(block.background, 'Unimrkt ecosystem')?.src) }
+          : { background: toImageModel(block.background, 'Unimrkt ecosystem') }),
+        tabs: (block.tabs ?? [])
+          .map((tab) => ({
+            id: `eco-tab-${tab.id}`,
+            label: tab.label,
+            cards: (tab.cards ?? []).map((card) => ({
+              id: `eco-card-${card.id}`,
+              tag: card.tag || undefined,
+              title: card.title,
+              description: card.description,
+              icon: card.icon ?? 'chart',
+              linkLabel: card.linkLabel || 'Explore',
+              href: card.linkUrl,
+              openInNewTab: card.openInNewTab ?? false,
+            })),
+          }))
+          // A tab with no cards would render an empty panel.
+          .filter((tab) => tab.cards.length > 0),
+      };
     default:
       // An unknown __component from a newer Strapi deploy is dropped, not
       // crashed on — BlockDispatcher's dev diagnostic (Phase F3) only

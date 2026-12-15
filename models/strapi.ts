@@ -312,6 +312,32 @@ export interface StrapiProcessStepsBlock extends StrapiBlockBase {
   steps: StrapiProcessStepItem[];
 }
 
+export type StrapiEcosystemIcon = 'chart' | 'globe' | 'medical' | 'briefcase' | 'users' | 'map';
+
+/** blocks.ecosystem-card / blocks.ecosystem-tab / blocks.ecosystem-tabs — the home ecosystem showcase. */
+export interface StrapiEcosystemCard {
+  id: number;
+  tag: string | null;
+  title: string;
+  description: string;
+  icon: StrapiEcosystemIcon | null;
+  linkLabel: string | null;
+  linkUrl: string;
+  openInNewTab: boolean | null;
+}
+
+export interface StrapiEcosystemTab {
+  id: number;
+  label: string;
+  cards?: StrapiEcosystemCard[];
+}
+
+export interface StrapiEcosystemTabsBlock extends StrapiBlockBase {
+  __component: 'blocks.ecosystem-tabs';
+  background: StrapiMedia | null;
+  tabs?: StrapiEcosystemTab[];
+}
+
 export type StrapiBlock =
   | StrapiHeroBlock
   | StrapiContentBlock
@@ -325,7 +351,8 @@ export type StrapiBlock =
   | StrapiFaqBlock
   | StrapiBlogTeaserBlock
   | StrapiWhyChooseUsBlock
-  | StrapiProcessStepsBlock;
+  | StrapiProcessStepsBlock
+  | StrapiEcosystemTabsBlock;
 
 export interface StrapiPage {
   id: number;

@@ -273,6 +273,35 @@ export interface ProcessStepsModel extends BlockBase {
   steps: ProcessStepItemModel[];
 }
 
+export type EcosystemIcon = 'chart' | 'globe' | 'medical' | 'briefcase' | 'users' | 'map';
+
+export interface EcosystemCardModel {
+  id: string;
+  tag?: string;
+  title: string;
+  description: string;
+  icon: EcosystemIcon;
+  linkLabel: string;
+  href: string;
+  openInNewTab: boolean;
+}
+
+export interface EcosystemTabModel {
+  id: string;
+  label: string;
+  cards: EcosystemCardModel[];
+}
+
+/** blocks.ecosystem-tabs — the home "Global Research Panel" slot as a CMS-driven tab showcase. */
+export interface EcosystemTabsModel extends BlockBase {
+  kind: 'ecosystemTabs';
+  /** Empty = the view's built-in default tabs. */
+  tabs: EcosystemTabModel[];
+  background?: ImageModel;
+  /** Set instead of `background` when the CMS upload is a video (mp4). */
+  backgroundVideo?: string;
+}
+
 export type BlockModel =
   | HeroModel
   | ContentModel
@@ -286,7 +315,8 @@ export type BlockModel =
   | FaqModel
   | BlogTeaserModel
   | WhyChooseUsModel
-  | ProcessStepsModel;
+  | ProcessStepsModel
+  | EcosystemTabsModel;
 
 export type BlockKind = BlockModel['kind'];
 
