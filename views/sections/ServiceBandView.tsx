@@ -42,6 +42,10 @@ function useRail() {
   const update = useCallback(() => {
     const t = ref.current;
     if (!t) return;
+    // The rail scrolls on x only. Its cards' hidden descriptions overhang their resting box, which gives the track a
+    // few px of vertical overflow; a wheel at the row's end, a focus jump or a snap settle could scroll that and lift
+    // every card off the band's bottom edge (the "dark gap"). overflow-y is hidden, and any programmatic drift is undone.
+    if (t.scrollTop !== 0) t.scrollTop = 0;
     const max = t.scrollWidth - t.clientWidth;
     setEdges({ start: t.scrollLeft <= 2, end: t.scrollLeft >= max - 2 });
   }, []);
@@ -268,7 +272,7 @@ function ServiceCard({
 }
 
 const TRACK =
-  'flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[dragging=true]:cursor-grabbing data-[dragging=true]:snap-none data-[dragging=true]:scroll-auto';
+  'flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden data-[dragging=true]:cursor-grabbing data-[dragging=true]:snap-none data-[dragging=true]:scroll-auto';
 
 /** blocks.service-band — Figma 267:3472. A dark photo band with a gradient highlight panel and frosted-glass
  * service cards sitting flush along the bottom edge. Any number of Strapi items is supported:
@@ -354,7 +358,7 @@ export function ServiceBandView({ block }: { block: ServiceBandModel; index: num
             {...desktopRail.handlers}
             role="group"
             aria-label="Services"
-            className={`${TRACK} absolute bottom-0 left-[var(--l)] right-0 hidden items-end gap-[var(--g)] pl-[var(--pl)] pr-[var(--pr)] [scroll-padding-left:var(--pl)] xl:flex`}
+            className={`${TRACK} absolute bottom-0 left-[var(--l)] right-0 m-0 hidden items-end gap-[var(--g)] overflow-y-hidden pb-0 pl-[var(--pl)] pr-[var(--pr)] [scroll-padding-left:var(--pl)] xl:flex`}
             style={
               {
                 '--l': cq(RAIL.l),
