@@ -10,13 +10,21 @@ import type { OfficeLocationModel } from '@/models/contactPage';
 /** Figma 1794:16824 photos. The homepage design uses these exact shots (the CMS's
  * contact-page photos differ), so they win; the CMS image is the fallback for any
  * office not listed here. */
-const OFFICE_PHOTO_FALLBACKS: { match: RegExp; src: string; frame: string }[] = [
+const OFFICE_PHOTO_FALLBACKS: { match: RegExp; src: string; frame: string; credit?: string }[] = [
   // Each shot is placed inside the 442x274 photo window exactly as Figma crops it (the mask
   // window shows only part of an oversized image — that is the "zoomed in" look). Values are
   // the Figma image box / window in %: width, height, left, top (UK is mirrored).
   { match: /india/i, src: '/figma-home/offices/india.jpg', frame: 'left-[-4.072%] top-[-3.65%] h-[107.66%] w-[105.43%]' },
   { match: /united states|usa|america/i, src: '/figma-home/offices/usa.jpg', frame: 'left-[-49.095%] top-[-4.015%] h-[108.39%] w-[155.88%]' },
   { match: /united kingdom|uk|britain/i, src: '/figma-home/offices/uk.jpg', frame: 'left-0 top-[-1.64%] h-[103.28%] w-[113.57%] -scale-x-100' },
+  // Not in Figma: the Merlion and Marina Bay Sands, pre-cropped to the 442x274 window, so it fills it as-is.
+  // Photo: Diego Delso, delso.photo, CC BY-SA 4.0 (commons.wikimedia.org/wiki/File:Merlión,_Marina_Bay,_Singapur,_2023-08-18,_DD_45-47_HDR.jpg), cropped.
+  {
+    match: /singapore/i,
+    src: '/figma-home/offices/singapore.jpg',
+    frame: 'inset-0 h-full w-full object-cover',
+    credit: 'Photo: Diego Delso, delso.photo, CC BY-SA 4.0',
+  },
 ];
 
 const FIELD_LABEL = 'font-nav text-[12px] font-bold uppercase leading-normal tracking-[1.2px] text-[#1e1e1e]';
@@ -46,7 +54,7 @@ function OfficeCard({ office }: { office: OfficeLocationModel }) {
         {figma ? (
           // eslint-disable-next-line @next/next/no-img-element
           <div className="absolute inset-0 transform-gpu transition-transform duration-[1000ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] will-change-transform [@media(hover:hover)]:group-hover:scale-110">
-            <img src={figma.src} alt="" className={`absolute max-w-none ${figma.frame}`} />
+            <img src={figma.src} alt="" title={figma.credit} className={`absolute max-w-none ${figma.frame}`} />
           </div>
         ) : office.image ? (
           <StrapiImage image={office.image} sizes="(min-width: 1024px) 33vw, 100vw" fill className="object-cover transition-transform duration-[1000ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] will-change-transform [@media(hover:hover)]:group-hover:scale-110" />

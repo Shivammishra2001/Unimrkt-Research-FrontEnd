@@ -72,6 +72,17 @@ function OfficeCard({ office, active, onActivate }: { office: Office; active: bo
           className={`object-cover mix-blend-luminosity transition-opacity duration-300 ease-in-out motion-reduce:transition-none ${active ? 'opacity-[0.16]' : 'opacity-0'}`}
         />
       )}
+      {!office.image && /singapore/i.test(office.name) && (
+        // No Strapi photo yet: the Merlion / Marina Bay Sands shot the home office card uses, in the same faded luminosity treatment.
+        // Photo: Diego Delso, delso.photo, CC BY-SA 4.0 (Wikimedia Commons), cropped.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src="/figma-home/offices/singapore.jpg"
+          alt=""
+          title="Photo: Diego Delso, delso.photo, CC BY-SA 4.0"
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover mix-blend-luminosity transition-opacity duration-300 ease-in-out motion-reduce:transition-none ${active ? 'opacity-[0.16]' : 'opacity-0'}`}
+        />
+      )}
       {!office.image && kind && (
         <LandmarkSilhouette
           kind={kind}
