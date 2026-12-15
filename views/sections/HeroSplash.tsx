@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import Image, { getImageProps } from 'next/image';
 import { Button } from '@/views/ui/Button';
@@ -92,15 +92,15 @@ const STEPS = [
 /** useLayoutEffect on the client (runs before paint), useEffect on the server (no SSR warning). */
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
-const WHEEL_COOLDOWN_MS = 450;
-/** Time each row stays selected before the hero advances on its own. */
-const AUTO_ADVANCE_MS = 3000;
-/** Row motion along the arc: ease-out-expo, so each advance glides into the beam rather than stopping hard. */
-const ROW_EASE = 'duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)]';
-/** The opening slide holds a little longer (product decision 2026-12-14: 4s, down from 9s). Its headline is the page's
- * LCP element, so this can let a later headline become a new LCP candidate in lab tests — accepted for a livelier hero.
- * After the first advance — or any manual pick — the normal AUTO_ADVANCE_MS rhythm applies. */
-const FIRST_AUTO_ADVANCE_MS = 4000;
+const WHEEL_COOLDOWN_MS = 350;
+/** Time each row stays selected before the hero advances on its own (2026-12-15: 1.8s for every slide). */
+const AUTO_ADVANCE_MS = 1800;
+/** Row motion along the arc: a crisp 300ms ease-out into the beam. */
+const ROW_MS = 300;
+const ROW_EASE_FN = 'cubic-bezier(0.22,1,0.36,1)';
+const ROW_EASE = 'duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]';
+/** Vertical pointer travel (px) that counts as one step when dragging the list. */
+const DRAG_STEP_PX = 40;
 
 /**
  * blocks.hero, `mediaAlignment: 'background'` — Figma 1794:16926. A full-bleed
@@ -108,12 +108,14 @@ const FIRST_AUTO_ADVANCE_MS = 4000;
  * left-hand copy block and the right-hand selector list.
  *
  * The hero also advances on its own every AUTO_ADVANCE_MS and loops (the row that wraps from one end of the arc to
- * the other fades in at its new slot instead of popping). It holds
- * still while the pointer is over the copy/list, while a row has keyboard
- * focus, while the hero is off-screen or the tab is hidden, and for visitors
- * who prefer reduced motion. Any manual pick restarts the timer.
+ * the other fades in at its new slot instead of popping). It holds still only
+ * while the pointer is directly over a row / chip / the CTA, while a row has
+ * keyboard focus, or while the hero is off-screen or the tab is hidden. It is
+ * deliberately NOT gated on prefers-reduced-motion: Windows "animation effects
+ * off" reports `reduce`, which froze the list for those visitors. Any manual
+ * pick restarts the timer.
  *
- * Selecting a row (click, ↑/↓, or the mouse wheel over the list) crossfades the
+ * Selecting a row (click, ↑/↓, the mouse wheel, or a vertical drag over the list) crossfades the
  * left-hand badge / headline / description / CTA to that row's copy. All slides
  * sit in ONE stacked grid cell, so the column is as tall as the tallest slide
  * from the first paint and switching never moves anything; the list is a
@@ -136,6 +138,7 @@ export function HeroSplash({
     block.sideMenu.findIndex((item) => item.isActive),
   );
   const [active, setActive] = useState(initial);
+  // Only softens the chip strip's scroll; it no longer gates auto-play or the row motion.
   const reduceMotion = useReducedMotion();
   const count = slides.length;
 
@@ -191,7 +194,7 @@ export function HeroSplash({
         // Scrolling the hero away under a still pointer fires no pointerleave; don't come back paused.
         if (!entry.isIntersecting) setHovered(false);
       },
-      { threshold: 0.35 },
+      { threshold: 0.05, rootMargin: '100px 0px' },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -205,23 +208,48 @@ export function HeroSplash({
   }, []);
 
   // One timeout per selection: a manual pick (or any gate flipping) re-arms it.
-  const autoPlay = count > 1 && !reduceMotion && !hovered && !keyboardFocus && inView && tabVisible;
-  const hasAdvanced = useRef(false);
-  useEffect(() => {
-    if (active !== 0) hasAdvanced.current = true;
-  }, [active]);
+  const autoPlay = count > 1 && !hovered && !keyboardFocus && inView && tabVisible;
   useEffect(() => {
     if (!autoPlay) return undefined;
-    const timer = window.setTimeout(() => setActive((a) => (a + 1) % count), hasAdvanced.current ? AUTO_ADVANCE_MS : FIRST_AUTO_ADVANCE_MS);
+    const timer = window.setTimeout(() => setActive((a) => (a + 1) % count), AUTO_ADVANCE_MS);
     return () => window.clearTimeout(timer);
   }, [autoPlay, active, count]);
 
-  // Pause handlers for the interactive parts (copy, list, chips).
-  const pauseProps = {
+  // Pause only while the pointer is directly over an interactive item (a row, a chip, the CTA); resume on leave.
+  const hoverProps = {
     onPointerEnter: () => setHovered(true),
     onPointerLeave: () => setHovered(false),
+  };
+  // Keyboard focus (focus-visible only — a mouse click doesn't count) also holds the hero.
+  const focusProps = {
     onFocusCapture: (e: FocusEvent) => setKeyboardFocus((e.target as HTMLElement).matches(':focus-visible')),
     onBlurCapture: () => setKeyboardFocus(false),
+  };
+
+  // Click-and-drag (mouse, pen or touch) up/down over the list steps the selection, one row per DRAG_STEP_PX, looping.
+  const drag = useRef<{ id: number; y: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  const onListPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    suppressClick.current = false;
+    drag.current = { id: e.pointerId, y: e.clientY, moved: false };
+  };
+  const onListPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dy = e.clientY - d.y;
+    if (Math.abs(dy) < DRAG_STEP_PX) return;
+    if (!d.moved) e.currentTarget.setPointerCapture?.(e.pointerId);
+    d.moved = true;
+    d.y = e.clientY;
+    // Dragging up pulls the next row into the beam, like scrolling a list.
+    setActive((a) => (a + (dy < 0 ? 1 : -1) + count) % count);
+  };
+  const onListPointerEnd = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    suppressClick.current = d.moved;
+    drag.current = null;
   };
 
   // Circular distance from the selected row, so the list loops: after the last
@@ -243,7 +271,7 @@ export function HeroSplash({
   useIsoLayoutEffect(() => {
     const from = prevActive.current;
     prevActive.current = active;
-    if (from === active || reduceMotion) return;
+    if (from === active) return;
     const circ = (i: number, a: number) => {
       let d = i - a;
       if (d > count / 2) d -= count;
@@ -252,10 +280,10 @@ export function HeroSplash({
     };
     rowRefs.current.forEach((el, i) => {
       if (el && Math.abs(circ(i, active) - circ(i, from)) > count / 2) {
-        el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 650, delay: 150, easing: 'cubic-bezier(0.22,1,0.36,1)', fill: 'backwards' });
+        el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: ROW_MS, delay: 80, easing: ROW_EASE_FN, fill: 'backwards' });
       }
     });
-  }, [active, count, reduceMotion]);
+  }, [active, count]);
 
   // Keep the selected chip in view as the hero auto-advances (the strip is narrower than its chips on phones).
   // Scrolls only the strip itself — never the page.
@@ -310,13 +338,13 @@ export function HeroSplash({
 
       <div className="relative z-20 mx-auto flex w-full max-w-[1546px] items-start justify-between gap-10 px-6 pb-10 pt-28 max-lg:flex-1 max-lg:items-center sm:pb-14 sm:pt-36 lg:px-10 lg:pb-0 lg:pt-0 min-[1640px]:px-0">
         {/* Left: one stacked grid cell → fixed height, crossfade between slides. */}
-        <div className="grid max-w-[760px] lg:pt-[clamp(190px,36.2svh,364px)]" {...pauseProps}>
+        <div className="grid max-w-[760px] lg:pt-[clamp(190px,36.2svh,364px)]" {...focusProps}>
           {slides.map((slide, i) => {
             const isActive = i === active;
             return (
               <div
                 key={slide.id}
-                className={`[grid-area:1/1] transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${
+                className={`[grid-area:1/1] transition-[opacity,transform] duration-300 ease-out ${
                   isActive ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0'
                 }`}
                 aria-hidden={!isActive}
@@ -336,7 +364,7 @@ export function HeroSplash({
                   <p className="mt-4 max-w-[480px] text-sm leading-[1.7] text-white/75 lg:text-[15px]">{slide.description}</p>
                 )}
                 {slide.ctaLink && (
-                  <div className="mt-8 flex flex-wrap gap-4 [&_a]:text-[13px] [&_button]:text-[13px]">
+                  <div className="mt-8 flex flex-wrap gap-4 [&_a]:text-[13px] [&_button]:text-[13px]" {...(isActive ? hoverProps : {})}>
                     <Button link={slide.ctaLink} variant={slide.ctaLink.variant} />
                   </div>
                 )}
@@ -353,8 +381,19 @@ export function HeroSplash({
             aria-label="Research services"
             aria-orientation="vertical"
             onKeyDown={onListKeyDown}
-            {...pauseProps}
-            className="relative hidden w-[440px] shrink-0 xl:mt-[clamp(110px,25.4svh,255px)] xl:block"
+            onPointerDown={onListPointerDown}
+            onPointerMove={onListPointerMove}
+            onPointerUp={onListPointerEnd}
+            onPointerCancel={onListPointerEnd}
+            onClickCapture={(e) => {
+              // A drag that stepped the list shouldn't also select the row it was released on.
+              if (suppressClick.current) {
+                suppressClick.current = false;
+                e.stopPropagation();
+              }
+            }}
+            {...focusProps}
+            className="relative hidden w-[440px] shrink-0 cursor-grab touch-none select-none active:cursor-grabbing xl:mt-[clamp(110px,25.4svh,255px)] xl:block"
             style={{ height: LIST_HEIGHT }}
           >
             {slides.map((slide, i) => {
@@ -376,24 +415,26 @@ export function HeroSplash({
                   aria-selected={isActive}
                   tabIndex={isActive ? 0 : -1}
                   onClick={() => select(i)}
-                  className={`group absolute flex items-center whitespace-nowrap text-left transition-[top,left,opacity] ${ROW_EASE} focus-visible:outline-none motion-reduce:transition-none ${step.gap} ${
+                  {...(visible ? hoverProps : {})}
+                  draggable={false}
+                  className={`group absolute flex items-center whitespace-nowrap text-left transition-[top,left,opacity] ${ROW_EASE} focus-visible:outline-none ${step.gap} ${
                     visible ? '' : 'pointer-events-none opacity-0'
                   } ${wrapped ? '!transition-none' : ''}`}
                   style={{ top, left: OFFSET_LEFT[distance] }}
                 >
                   <span
-                    className={`relative flex shrink-0 items-center justify-center bg-white/[0.06] transition-all ${ROW_EASE} group-hover:opacity-100 group-focus-visible:ring-2 group-focus-visible:ring-white/60 motion-reduce:transition-none ${step.tile} ${step.tileOpacity}`}
+                    className={`relative flex shrink-0 items-center justify-center bg-white/[0.06] transition-all ${ROW_EASE} group-hover:opacity-100 group-focus-visible:ring-2 group-focus-visible:ring-white/60 ${step.tile} ${step.tileOpacity}`}
                     aria-hidden="true"
                   >
                     {slide.icon && (
                       // next/image so a Strapi upload is fetched through the app (the CMS host is not browser-reachable on every
                       // deployment); the size still comes from the step classes.
-                      <Image src={slide.icon} alt="" width={64} height={64} className={`block transition-all ${ROW_EASE} motion-reduce:transition-none ${step.icon}`} />
+                      <Image src={slide.icon} alt="" width={64} height={64} draggable={false} className={`block transition-all ${ROW_EASE} ${step.icon}`} />
                     )}
                     <span className={`pointer-events-none absolute inset-0 rounded-[inherit] ${step.shadow}`} />
                   </span>
                   <span
-                    className={`font-bold capitalize leading-[1.2] tracking-[-1px] text-white transition-all ${ROW_EASE} group-hover:opacity-100 motion-reduce:transition-none ${step.text} ${step.textOpacity}`}
+                    className={`font-bold capitalize leading-[1.2] tracking-[-1px] text-white transition-all ${ROW_EASE} group-hover:opacity-100 ${step.text} ${step.textOpacity}`}
                   >
                     {slide.label}
                   </span>
@@ -406,7 +447,7 @@ export function HeroSplash({
 
       {/* Below xl the arc doesn't fit — same selection as a scrolling chip row. */}
       {slides.length > 1 && (
-        <div className="relative z-20 px-6 pb-8 sm:pb-12 lg:pr-[76px] xl:hidden" role="tablist" aria-label="Research services" {...pauseProps}>
+        <div className="relative z-20 px-6 pb-8 sm:pb-12 lg:pr-[76px] xl:hidden" role="tablist" aria-label="Research services" {...focusProps}>
           {/* lg–xl: lg:pr-[76px] stops the strip short of the fixed chat launcher (right-0, 60px wide) so no chip scrolls under it. */}
           {/* Below lg the strip bleeds to the screen edge with a soft right fade, so a clipped chip reads as "scroll". */}
           <div
@@ -420,6 +461,7 @@ export function HeroSplash({
                 role="tab"
                 aria-selected={i === active}
                 onClick={() => select(i)}
+                {...hoverProps}
                 className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors max-lg:min-h-11 ${
                   i === active ? 'border-white bg-white text-[#0b042a]' : 'border-white/30 text-white/80 hover:border-white/60'
                 }`}
