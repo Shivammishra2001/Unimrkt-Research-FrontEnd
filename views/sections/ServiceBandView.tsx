@@ -203,7 +203,7 @@ function ServiceCard({
   // upward (bottom anchored) to EXPANDED_H, the description fades/slides in and the arrow swaps to the red button.
   const shell = desktop
     ? `h-[var(--h)] w-[var(--w)] shrink-0 p-0 transition-[height] duration-300 ease-in-out hover:h-[var(--hx)] data-[active=true]:h-[var(--hx)] focus-visible:h-[var(--hx)] ${
-        variant === 'slot' ? 'absolute bottom-[0.0526cqw] left-[var(--l)]' : 'relative snap-start'
+        variant === 'slot' ? 'absolute bottom-0 left-[var(--l)]' : 'relative snap-start'
       }`
     : 'relative min-h-[155px] w-[min(78vw,320px)] shrink-0 snap-start p-6 sm:w-[calc((100%_-_16px)/2)] md:min-h-[172px] lg:w-[calc((100%_-_48px)/4)]';
 
@@ -354,7 +354,7 @@ export function ServiceBandView({ block }: { block: ServiceBandModel; index: num
             {...desktopRail.handlers}
             role="group"
             aria-label="Services"
-            className={`${TRACK} absolute bottom-[0.0526cqw] left-[var(--l)] right-0 hidden items-end gap-[var(--g)] pl-[var(--pl)] pr-[var(--pr)] [scroll-padding-left:var(--pl)] xl:flex`}
+            className={`${TRACK} absolute bottom-0 left-[var(--l)] right-0 hidden items-end gap-[var(--g)] pl-[var(--pl)] pr-[var(--pr)] [scroll-padding-left:var(--pl)] xl:flex`}
             style={
               {
                 '--l': cq(RAIL.l),
@@ -386,7 +386,7 @@ export function ServiceBandView({ block }: { block: ServiceBandModel; index: num
         (canvas x1891 at xl = the rail's right padding; the band's side padding below xl). Each set renders only
         when its row can scroll, so no empty strip is added otherwise. */}
     <div className="bg-white px-4 sm:px-6 xl:px-0 xl:[container-type:inline-size]">
-      <RailArrows rail={desktopRail} show={many} className="hidden pb-2 pt-4 xl:flex xl:pr-[var(--pr)]" style={{ '--pr': cq(RAIL.padR) } as CSSProperties} />
+      <RailArrows rail={desktopRail} show={many} className="hidden pb-2 pt-3 xl:flex xl:pr-[var(--pr)]" style={{ '--pr': cq(RAIL.padR) } as CSSProperties} />
       <RailArrows rail={touchRail} show={many} className="flex pb-2 pt-4 xl:hidden" />
     </div>
     </>
