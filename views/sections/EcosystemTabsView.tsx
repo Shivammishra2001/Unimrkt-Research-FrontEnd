@@ -4,6 +4,8 @@ import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, BriefcaseBusiness, ChartColumn, Globe, MapPin, Stethoscope, UsersRound, type LucideIcon } from 'lucide-react';
 import type { CtaModel } from '@/models/domain';
+import { StrapiImage } from '@/views/ui/StrapiImage';
+import { LoopingVideo } from '@/views/ui/LoopingVideo';
 
 interface EcosystemCard {
   title: string;
@@ -90,20 +92,20 @@ function Card({ card }: { card: EcosystemCard }) {
       <Link
         href={card.href}
         aria-label={`Explore ${card.title}`}
-        className="group flex h-full flex-col justify-between gap-8 rounded-2xl border border-[#f0edea] bg-[#f7f7f4] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-brand-600/40 hover:bg-white hover:shadow-[0_18px_40px_-20px_rgba(2,6,14,0.25)] focus-visible:-translate-y-1 focus-visible:border-brand-600/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7 lg:p-8"
+        className="group flex h-full flex-col justify-between gap-8 rounded-2xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-[2px] transition-all duration-300 hover:-translate-y-1 hover:border-red-500/50 hover:bg-white/[0.07] hover:shadow-[0_18px_40px_-18px_rgba(225,29,72,0.45)] focus-visible:-translate-y-1 focus-visible:border-red-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7 lg:p-8"
       >
         <div>
           <span
-            className="flex size-12 items-center justify-center rounded-xl border border-brand-100 bg-brand-50 text-brand-600 transition-colors duration-300 group-hover:border-brand-600 group-hover:bg-brand-600 group-hover:text-white"
+            className="flex size-12 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br from-[#D9232E]/25 to-white/[0.03] text-white transition-colors duration-300 group-hover:border-red-500/40 group-hover:from-[#D9232E]/45"
             aria-hidden="true"
           >
             <Icon className="size-6" strokeWidth={1.75} />
           </span>
-          <p className="mt-6 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-600">{card.tag}</p>
-          <h3 className="mt-2 text-[22px] font-semibold leading-[1.2] tracking-[-0.01em] text-heading lg:text-2xl">{card.title}</h3>
-          <p className="mt-3 text-[15px] leading-[1.7] text-slate-600">{card.description}</p>
+          <p className="mt-6 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-red-400">{card.tag}</p>
+          <h3 className="mt-2 text-[22px] font-semibold leading-[1.2] tracking-[-0.01em] text-white lg:text-2xl">{card.title}</h3>
+          <p className="mt-3 text-[15px] leading-[1.7] text-white/70">{card.description}</p>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.08em] text-heading transition-colors duration-300 group-hover:text-brand-600">
+        <span className="inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.08em] text-white transition-colors duration-300 group-hover:text-red-400">
           Explore
           <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
         </span>
@@ -115,8 +117,8 @@ function Card({ card }: { card: EcosystemCard }) {
 /**
  * Home "Global Research Panel" slot, redesigned as a 2-tab ecosystem showcase: Unimrkt Group (Unimrkt Research,
  * Opinion Edge, Healthcare) and Unimrkt's Proprietary Panel (Expert IQ, Scoop, Bharat). It receives the existing
- * blocks.cta, so no schema change is needed. The surface matches the white Stats band (the CMS background photo / video
- * is no longer drawn), and the anchor stays `global-panel` (the footer links to /#global-panel). The tab content itself is defined above.
+ * blocks.cta, so no schema change is needed: the CMS background photo / video, if any, is kept as a faint texture and
+ * the anchor stays `global-panel` (the footer links to /#global-panel). The tab content itself is defined above.
  */
 export function EcosystemTabsView({ block }: { block: CtaModel }) {
   const [active, setActive] = useState(0);
@@ -141,10 +143,27 @@ export function EcosystemTabsView({ block }: { block: CtaModel }) {
   return (
     <section
       id={block.anchorId ?? 'global-panel'}
-      // Same surface as the home Stats band (StatsBandView → Section theme "light"): plain white, slate-900 text,
-      // no texture or overlay.
-      className="relative overflow-hidden bg-white py-14 text-slate-900 md:py-20"
+      className="relative overflow-hidden bg-[#0B0D13] py-14 text-white md:py-20"
     >
+      {/* Optional CMS texture (the old banner photo/video), very faint. */}
+      {block.background && (
+        <StrapiImage image={block.background} sizes="100vw" fill className="object-cover opacity-[0.08] mix-blend-luminosity" />
+      )}
+      {block.backgroundVideo && (
+        <LoopingVideo
+          sources={[{ src: block.backgroundVideo, type: 'video/mp4' }]}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.08]"
+        />
+      )}
+      {/* Crimson + slate glows over the midnight base. */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(60% 55% at 50% 0%, rgba(217,35,46,0.20) 0%, rgba(217,35,46,0) 70%), radial-gradient(45% 60% at 100% 100%, rgba(71,85,105,0.22) 0%, rgba(71,85,105,0) 70%), linear-gradient(180deg, rgba(17,20,30,0) 0%, #11141E 100%)',
+        }}
+        aria-hidden="true"
+      />
 
       <div className="relative mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* No visible header (2026-12-15): the section opens on the tab switcher. Screen readers still get a heading. */}
@@ -156,8 +175,7 @@ export function EcosystemTabsView({ block }: { block: CtaModel }) {
             role="tablist"
             aria-label="Unimrkt ecosystem"
             onKeyDown={onKeyDown}
-            // Dark ink track so the white active pill (the "Talk to Our Experts" button colours) reads on the white band.
-            className="flex w-full max-w-[520px] rounded-full bg-ink p-1.5 shadow-[0_10px_30px_-14px_rgba(11,4,42,0.55)]"
+            className="flex w-full max-w-[520px] rounded-full border border-white/10 bg-white/[0.04] p-1.5 backdrop-blur-[2px]"
           >
             {TABS.map((tab, i) => {
               const selected = i === active;
@@ -174,11 +192,11 @@ export function EcosystemTabsView({ block }: { block: CtaModel }) {
                   aria-controls={`${baseId}-panel-${tab.id}`}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => setActive(i)}
-                  className={`min-h-11 flex-1 rounded-full px-3 py-2.5 text-center text-[13px] font-semibold leading-tight transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 focus-visible:ring-offset-ink sm:px-5 sm:text-sm ${
+                  className={`min-h-11 flex-1 rounded-full px-3 py-2.5 text-center text-[13px] font-semibold leading-tight transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0D13] sm:px-5 sm:text-sm ${
                     selected
                       ? // Exactly the "Talk to Our Experts" button (Button variant "secondary").
                         'bg-white text-ink hover:bg-slate-100'
-                      : 'text-white/75 hover:bg-white/10 hover:text-white'
+                      : 'text-white/70 hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
                   {tab.label}
