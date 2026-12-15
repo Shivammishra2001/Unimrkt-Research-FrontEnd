@@ -143,7 +143,7 @@ export function EcosystemTabsView({ block }: { block: CtaModel }) {
   return (
     <section
       id={block.anchorId ?? 'global-panel'}
-      className="relative overflow-hidden bg-[#0B0D13] py-16 text-white sm:py-20 lg:py-24"
+      className="relative overflow-hidden bg-[#0B0D13] py-14 text-white md:py-20"
     >
       {/* Optional CMS texture (the old banner photo/video), very faint. */}
       {block.background && (
@@ -166,22 +166,11 @@ export function EcosystemTabsView({ block }: { block: CtaModel }) {
       />
 
       <div className="relative mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-[760px] text-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-3.5 py-1.5 font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-red-300">
-            <span className="size-1.5 rounded-full bg-[#E11D48]" aria-hidden="true" />
-            Our Ecosystem
-          </p>
-          <h2 className="mt-5 text-3xl font-semibold capitalize !leading-[1.15] tracking-[-0.03em] text-white sm:text-4xl lg:text-[46px]">
-            One Network, Every Audience
-          </h2>
-          <p className="mx-auto mt-4 max-w-[620px] text-[15px] leading-[1.8] text-white/70 lg:text-base">
-            The Unimrkt group of research brands and our own proprietary panels, giving you verified respondents from
-            boardrooms to rural India.
-          </p>
-        </div>
+        {/* No visible header (2026-12-15): the section opens on the tab switcher. Screen readers still get a heading. */}
+        <h2 className="sr-only">The Unimrkt ecosystem</h2>
 
         {/* Segmented tab switcher. */}
-        <div className="mt-10 flex justify-center lg:mt-12">
+        <div className="flex justify-center">
           <div
             role="tablist"
             aria-label="Unimrkt ecosystem"
