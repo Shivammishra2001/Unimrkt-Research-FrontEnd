@@ -7,6 +7,7 @@ import { LoopingVideo } from '@/views/ui/LoopingVideo';
 import { StrapiImage } from '@/views/ui/StrapiImage';
 import type { CtaModel } from '@/models/domain';
 import { cssImageUrl } from '@/views/ui/cssUrl';
+import { EcosystemTabsView } from './EcosystemTabsView';
 
 /** blocks.cta — centered heading/body/actions over an optional background
  * image. A dark CTA with a photo is Figma 267:1459 ("Global Research
@@ -14,6 +15,14 @@ import { cssImageUrl } from '@/views/ui/cssUrl';
  * a 50px / -2px heading, medium-weight body at 2.1 leading, and a white
  * button, in a 567px band. Every other CTA keeps the low-opacity backdrop. */
 export function CtaView({ block }: { block: CtaModel; index: number }) {
+  // The home "Global Research Panel" CTA is now the 2-tab ecosystem showcase (2026-12-15). Matched by its
+  // /#global-panel link or heading so every other CTA keeps rendering as before.
+  const isGlobalPanel =
+    block.anchorId === 'global-panel' ||
+    block.actions.some((a) => a.href.includes('global-panel')) ||
+    /global research panel/i.test(block.heading);
+  if (isGlobalPanel) return <EcosystemTabsView block={block} />;
+
   const isPhotoPanel = block.theme === 'dark' && !!(block.background || block.backgroundVideo);
 
   if (isPhotoPanel) {
