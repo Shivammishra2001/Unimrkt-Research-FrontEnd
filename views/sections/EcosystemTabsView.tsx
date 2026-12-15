@@ -194,9 +194,9 @@ export function EcosystemTabsView({ block }: { block: CtaModel }) {
                   onClick={() => setActive(i)}
                   className={`min-h-11 flex-1 rounded-full px-3 py-2.5 text-center text-[13px] font-semibold leading-tight transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent sm:px-5 sm:text-sm ${
                     selected
-                      ? // Exactly the "Talk to Our Experts" button (Button variant "secondary").
-                        'bg-white text-ink hover:bg-slate-100'
-                      : 'text-white/90 hover:bg-white/10 hover:text-white'
+                      ? // Exactly the site's primary CTA (Button variant "primary": Browse Blogs / Discover the Unimrkt), plus a soft glow.
+                        'bg-gradient-to-r from-gradient-from to-gradient-to text-white shadow-[0_8px_24px_-8px_rgba(190,44,40,0.65)] hover:brightness-110'
+                      : 'text-white/85 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   {tab.label}
