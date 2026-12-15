@@ -22,6 +22,9 @@ const COORDS: Record<string, Place> = {
   'india office': { lat: 28.5018, lng: 77.0884, label: 'India Office', kind: 'india' },
   'united states of america': { lat: 40.8007, lng: -73.7285, label: 'USA Office', kind: 'liberty' },
   'united kingdom': { lat: 51.7595, lng: -1.2085, label: 'UK Office', kind: 'bigben' },
+  // Marina Bay / CBD — used until the Singapore office's exact coordinates are set in Strapi (Office -> Map latitude / longitude).
+  'singapore office': { lat: 1.2834, lng: 103.8607, label: 'Singapore Office', kind: 'generic' },
+  singapore: { lat: 1.2834, lng: 103.8607, label: 'Singapore Office', kind: 'generic' },
 };
 
 const ZOOM = 10;

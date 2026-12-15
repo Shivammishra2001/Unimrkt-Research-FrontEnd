@@ -50,7 +50,13 @@ function OfficeCard({ office }: { office: OfficeLocationModel }) {
           </div>
         ) : office.image ? (
           <StrapiImage image={office.image} sizes="(min-width: 1024px) 33vw, 100vw" fill className="object-cover transition-transform duration-[1000ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] will-change-transform [@media(hover:hover)]:group-hover:scale-110" />
-        ) : null}
+        ) : (
+          // No Figma shot and no Strapi photo yet (e.g. a new office before its image is uploaded): a brand-gradient tile, not an empty grey box.
+          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gradient-from to-gradient-to" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/figma-contact/loc-white.svg" alt="" className="size-12 opacity-80" />
+          </div>
+        )}
       </div>
       <div className="px-5 pb-6 pt-[18px] lg:px-[22px] lg:pt-5">
         <h3 className="font-sans text-lg font-semibold leading-[1.34] text-ink2 xl:text-[20px]">{title}</h3>
@@ -137,7 +143,13 @@ export function ContentView({
             )}
             <Prose className="mx-auto mt-2 max-w-3xl text-heading lg:mt-[7.4px] lg:max-w-none">{block.body}</Prose>
           </div>
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:mt-[25px] lg:grid-cols-3 xl:gap-[37px]">
+          {/* 3 offices: Figma's 3-up row. 4+ (e.g. Singapore added in Strapi): 1 col / clean 2x2 from sm / one balanced
+              4-up row from xl, so there is never a lone orphan card. Grid rows stretch, so every card is equal height. */}
+          <div
+            className={`mt-10 grid grid-cols-1 gap-6 lg:mt-[25px] ${
+              offices.length >= 4 ? 'sm:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-2 lg:grid-cols-3 xl:gap-[37px]'
+            }`}
+          >
             {offices.map((office) => (
               <OfficeCard key={office.id} office={office} />
             ))}
