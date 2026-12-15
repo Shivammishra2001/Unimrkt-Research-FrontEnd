@@ -92,7 +92,7 @@ function Card({ card }: { card: EcosystemCard }) {
       <Link
         href={card.href}
         aria-label={`Explore ${card.title}`}
-        className="group flex h-full flex-col justify-between gap-8 rounded-2xl border border-white/25 bg-slate-950/30 p-6 shadow-[0_12px_36px_-12px_rgba(0,0,0,0.45)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 hover:border-red-400/70 hover:bg-slate-950/40 focus-visible:-translate-y-1 focus-visible:border-red-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7 lg:p-8"
+        className="group flex h-full flex-col justify-between gap-8 rounded-2xl border border-white/25 bg-slate-950/45 p-6 shadow-[0_12px_36px_-12px_rgba(0,0,0,0.45)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 hover:border-red-400/70 hover:bg-slate-950/55 focus-visible:-translate-y-1 focus-visible:border-red-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7 lg:p-8"
       >
         <div>
           <span
@@ -143,24 +143,24 @@ export function EcosystemTabsView({ block }: { block: CtaModel }) {
   return (
     <section
       id={block.anchorId ?? 'global-panel'}
-      className="relative overflow-hidden bg-[#242938] py-14 text-white md:py-20"
+      className="relative overflow-hidden bg-[#141824] py-14 text-white md:py-20"
     >
       {/* CMS background photo / video, clearly visible (2026-12-15). */}
       {block.background && (
-        <StrapiImage image={block.background} sizes="100vw" fill className="object-cover opacity-90" />
+        <StrapiImage image={block.background} sizes="100vw" fill className="object-cover opacity-[0.65]" />
       )}
       {block.backgroundVideo && (
         <LoopingVideo
           sources={[{ src: block.backgroundVideo, type: 'video/mp4' }]}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-90"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.65]"
         />
       )}
-      {/* Light slate veil, not black: keeps the media bright while white text stays legible. */}
+      {/* Mid-dark slate veil: the media stays clearly recognisable while white text and red accents pop. */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            'linear-gradient(180deg, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.34) 100%)',
+            'linear-gradient(180deg, rgba(11, 15, 25, 0.48) 0%, rgba(11, 15, 25, 0.62) 100%)',
         }}
         aria-hidden="true"
       />
@@ -175,7 +175,7 @@ export function EcosystemTabsView({ block }: { block: CtaModel }) {
             role="tablist"
             aria-label="Unimrkt ecosystem"
             onKeyDown={onKeyDown}
-            className="flex w-full max-w-[520px] rounded-full border border-white/25 bg-white/15 p-1.5 shadow-lg backdrop-blur-md"
+            className="flex w-full max-w-[520px] rounded-full border border-white/20 bg-slate-950/35 p-1.5 shadow-lg backdrop-blur-md"
           >
             {TABS.map((tab, i) => {
               const selected = i === active;
