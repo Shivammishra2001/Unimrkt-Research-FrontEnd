@@ -21,6 +21,7 @@ export function BlogTeaserView({ block, variant = 'home', compact = false }: { b
   // 'post' = /blogs/[slug] (Figma 1499:16864-16884): same panel as 'blog' but the band is 648px tall.
   const blogFrame = variant === 'blog' || variant === 'post';
   const trackRef = useRef<HTMLUListElement>(null);
+  const hasCta = block.actions.length > 0;
 
   function scrollBy(direction: 1 | -1) {
     const track = trackRef.current;
@@ -38,7 +39,16 @@ export function BlogTeaserView({ block, variant = 'home', compact = false }: { b
       id={block.anchorId}
       className="relative overflow-hidden bg-white text-slate-900 lg:[container-type:inline-size]"
     >
-      <div className={`relative flex flex-col gap-8 pb-12 lg:block lg:pb-0 ${compact ? 'lg:h-[33.1579cqw]' : variant === 'post' ? 'lg:h-[34.1053cqw]' : blogFrame ? 'lg:h-[39.2632cqw]' : 'lg:h-[38.7895cqw]'}`}>
+      {/* From lg the cards (and the CTA under them) are in normal flow, so the band is as tall as the cards really are:
+          the card text keeps a 14px floor, so on laptops a card can outgrow its 492:510 box, and the old fixed band
+          height + absolutely placed CTA (y686) let the button ride up over the excerpts. The bottom padding reproduces
+          each variant's Figma band height when the cards sit at their designed size (cards end at y630 of 1900):
+          compact 630, post 648, home 737, blog 746; with a CTA row, 56px gap above the button and 50px below it. */}
+      <div
+        className={`relative flex flex-col gap-8 pb-12 lg:block ${
+          hasCta ? 'lg:pb-[max(24px,2.6316cqw)]' : compact ? 'lg:pb-0' : variant === 'post' ? 'lg:pb-[0.9474cqw]' : blogFrame ? 'lg:pb-[6.1053cqw]' : 'lg:pb-[5.6316cqw]'
+        }`}
+      >
         <div
           className="relative overflow-hidden bg-gradient-to-r from-gradient-from to-gradient-to px-6 py-10 text-white sm:px-10 lg:absolute lg:left-[var(--l)] lg:top-[var(--t)] lg:h-[var(--h)] lg:w-[var(--w)] lg:p-0"
           style={geometry({ l: 0, t: 0, w: 861, h: 462 })}
@@ -98,11 +108,13 @@ export function BlogTeaserView({ block, variant = 'home', compact = false }: { b
           ref={trackRef}
           // scroll-px matches px so the resting position is already a valid snap point: without it the browser snaps the
           // first card on load (a programmatic scroll before first paint), which stops Chrome recording LCP (NO_LCP).
-          className="relative flex snap-x snap-mandatory scroll-px-4 gap-[34px] overflow-x-auto scroll-smooth px-4 pb-2 [scrollbar-width:none] sm:scroll-px-6 sm:px-6 lg:absolute lg:scroll-px-0 lg:left-[var(--l)] lg:right-0 lg:top-[var(--t)] lg:gap-[1.7895cqw] lg:p-0 [&::-webkit-scrollbar]:hidden"
+          // lg: in flow (ml = canvas x563, pt = y120 over the panel) so the band grows with the cards; the padding strip
+          // over the panel passes clicks through to it (pointer-events-none on the track, back on for the cards).
+          className="relative flex snap-x snap-mandatory scroll-px-4 gap-[34px] overflow-x-auto scroll-smooth px-4 pb-2 [scrollbar-width:none] sm:scroll-px-6 sm:px-6 lg:pointer-events-none lg:ml-[var(--l)] lg:scroll-px-0 lg:gap-[1.7895cqw] lg:p-0 lg:pt-[var(--t)] [&::-webkit-scrollbar]:hidden"
           style={geometry({ l: 563, t: 120 })}
         >
           {block.posts.map((post) => (
-            <li key={post.id} className="w-[80vw] max-w-[300px] shrink-0 sm:w-72 sm:max-w-none snap-start lg:w-[25.8947cqw]">
+            <li key={post.id} className="w-[80vw] max-w-[300px] shrink-0 sm:w-72 sm:max-w-none snap-start lg:pointer-events-auto lg:w-[25.8947cqw]">
               <a
                 href={post.href}
                 className="block h-full rounded-blog border border-card-border bg-white p-[26px] pt-[29px] shadow-blog lg:aspect-[492/510] lg:rounded-[1.2632cqw] lg:p-[1.3684cqw] lg:pt-[1.5263cqw]"
@@ -125,11 +137,9 @@ export function BlogTeaserView({ block, variant = 'home', compact = false }: { b
           ))}
         </ul>
 
-        {block.actions.length > 0 && (
-          <div
-            className="relative flex justify-center px-4 lg:absolute lg:left-0 lg:right-0 lg:top-[var(--t)] lg:px-0"
-            style={geometry({ t: 686 })}
-          >
+        {hasCta && (
+          // Centred under the cards, in flow: never over them (Figma's y686 = 56px below the cards' y630 bottom).
+          <div className="relative flex justify-center px-4 lg:mt-[max(24px,2.9474cqw)] lg:px-0">
             {block.actions.map((action) => (
               <Button key={action.id} link={action} variant={action.variant} />
             ))}
