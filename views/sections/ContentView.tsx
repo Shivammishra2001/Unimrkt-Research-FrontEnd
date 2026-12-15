@@ -41,7 +41,7 @@ function OfficeCard({ office }: { office: OfficeLocationModel }) {
   const title = /office$/i.test(office.name.trim()) ? office.name : `${office.name} Office`;
   const phoneLabel = office.phoneLabel?.replace(/:\s*$/, '') || 'Queries';
   return (
-    <article className="group w-full transform-gpu cursor-pointer rounded-blog transition-[transform,box-shadow] duration-[1000ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] will-change-transform [backface-visibility:hidden] [@media(hover:hover)]:hover:-translate-y-2 [@media(hover:hover)]:hover:scale-[1.02] [@media(hover:hover)]:hover:shadow-[6px_14px_60px_0px_rgba(0,0,0,0.16)] border border-card-border bg-white p-[10px] shadow-blog md:[&:last-child:nth-child(odd)]:col-span-2 md:[&:last-child:nth-child(odd)]:mx-auto md:[&:last-child:nth-child(odd)]:max-w-[calc(50%-12px)] lg:min-h-[583px] lg:[&:last-child:nth-child(odd)]:col-span-1 lg:[&:last-child:nth-child(odd)]:max-w-none">
+    <article className="group flex h-full w-full flex-col transform-gpu cursor-pointer rounded-blog transition-[transform,box-shadow] duration-[1000ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] will-change-transform [backface-visibility:hidden] [@media(hover:hover)]:hover:-translate-y-2 [@media(hover:hover)]:hover:scale-[1.02] [@media(hover:hover)]:hover:shadow-[6px_14px_60px_0px_rgba(0,0,0,0.16)] border border-card-border bg-white p-[10px] shadow-blog md:[&:last-child:nth-child(odd)]:col-span-2 md:[&:last-child:nth-child(odd)]:mx-auto md:[&:last-child:nth-child(odd)]:max-w-[calc(50%-12px)] lg:[&:last-child:nth-child(odd)]:col-span-1 lg:[&:last-child:nth-child(odd)]:max-w-none">
       <div className="relative aspect-[442/274] overflow-hidden rounded-[24px] bg-slate-100">
         {figma ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -58,7 +58,7 @@ function OfficeCard({ office }: { office: OfficeLocationModel }) {
           </div>
         )}
       </div>
-      <div className="px-5 pb-6 pt-[18px] lg:px-[22px] lg:pt-5">
+      <div className="px-4 pb-5 pt-4 sm:px-5 lg:px-[22px] lg:pt-5">
         <h3 className="font-sans text-lg font-semibold leading-[1.34] text-ink2 xl:text-[20px]">{title}</h3>
         <div className="mt-5 flex flex-col gap-5 xl:mt-[27.5px]">
           <OfficeField icon="/figma-home/offices/icon-location.svg" label="Location">
@@ -106,7 +106,7 @@ export function ContentView({
       <Section
         theme={block.theme}
         anchorId={block.anchorId}
-        className="relative overflow-hidden lg:!pb-[90px] lg:!pt-[100px] lg:[container-type:inline-size]"
+        className="relative overflow-hidden lg:!pb-14 lg:!pt-16 lg:[container-type:inline-size]"
       >
         {/* Figma 1794:16813 (frame y 5417, 1899x1070): the wave texture (waves-texture.png — the
             exact Figma export) is two 3222x1410 copies at 50% opacity clipped to the frame. Image
@@ -144,9 +144,10 @@ export function ContentView({
             <Prose className="mx-auto mt-2 max-w-3xl text-heading lg:mt-[7.4px] lg:max-w-none">{block.body}</Prose>
           </div>
           {/* 3 offices: Figma's 3-up row. 4+ (e.g. Singapore added in Strapi): 1 col / clean 2x2 from sm / one balanced
-              4-up row from xl, so there is never a lone orphan card. Grid rows stretch, so every card is equal height. */}
+              4-up row from xl, so there is never a lone orphan card. Grid rows stretch, so every card is equal height;
+              no min-height, so a card ends right under its last contact line. */}
           <div
-            className={`mt-10 grid grid-cols-1 gap-6 lg:mt-[25px] ${
+            className={`mt-10 grid grid-cols-1 items-stretch gap-5 sm:gap-6 lg:mt-[25px] ${
               offices.length >= 4 ? 'sm:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-2 lg:grid-cols-3 xl:gap-[37px]'
             }`}
           >
