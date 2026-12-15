@@ -14,13 +14,13 @@ import type { FaqModel } from '@/models/domain';
 /** blocks.faq — single-open accordion, height/opacity spring, plus-to-x
  * rotation (45°) rather than swapping icon assets. Reduced motion collapses
  * both the height spring and the icon rotation to a near-instant toggle. */
-export function FaqView({ block, variant = 'home' }: { block: FaqModel; index: number; /** 'blog' = the /blogs frame (Figma 522:4788-4832): content 18px higher, 91px bottom padding. */ variant?: 'home' | 'blog' | 'contact' | 'careers' }) {
+export function FaqView({ block }: { block: FaqModel; index: number; /** Kept for callers; no longer changes the layout now the CTA is in flow. */ variant?: 'home' | 'blog' | 'contact' | 'careers' }) {
   // Figma 267:1242..1246: every row is collapsed at rest.
   const [openId, setOpenId] = useState<string | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <Section theme={block.theme} anchorId={block.anchorId} className={`relative lg:!py-10 ${block.cta ? 'max-lg:!pt-0' : ''}`}>
+    <Section theme={block.theme} anchorId={block.anchorId} className={`relative lg:!py-10 ${block.cta ? '!pt-0 lg:!pt-0' : ''}`}>
       {block.background && (
         // Figma 267:1240/1241: a 1900x719 clip with the world map (1377x787 at -71px) @ 8% opacity.
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[719px] overflow-hidden" aria-hidden="true">
@@ -32,12 +32,13 @@ export function FaqView({ block, variant = 'home' }: { block: FaqModel; index: n
         </div>
       )}
       <Container className="relative flex flex-col items-center">
-        {/* Figma node 267:1274 — "Browse Blogs" on the homepage's FAQ
-            section, centered; on desktop it straddles the section's top edge
-            (its top sits 51px above it). Optional: no other page using
-            blocks.faq sets a cta. */}
+        {/* Figma node 267:1274 — "Browse Blogs", centered at the top of the FAQ section, right under the blog cards
+            above it. In normal flow at every width (2026-12-15): it used to be pulled up into the blog band with a fixed
+            lg:top-[-165.5px], but that band's bottom whitespace scales with the viewport, so on laptops the button
+            landed on the blog cards' text. The section's top padding is dropped so the blog band's own bottom space
+            is the gap above it. */}
         {block.cta && (
-          <div className={`mb-12 sm:mb-16 lg:absolute lg:left-1/2 lg:mb-0 lg:-translate-x-1/2 ${variant === 'blog' || variant === 'contact' || variant === 'careers' ? 'lg:top-[-156.5px]' : 'lg:top-[-165.5px]'}`}>
+          <div className="mb-12 sm:mb-16 lg:mb-12">
             <Button link={block.cta} />
           </div>
         )}
