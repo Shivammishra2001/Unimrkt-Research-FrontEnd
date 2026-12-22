@@ -29,7 +29,8 @@ const defaultCard = (id: string, title: string, tag: string, icon: EcosystemIcon
 });
 
 /** Fallback when the block has no tabs in Strapi (or an un-migrated Global Research Panel CTA is rendering this view).
- * Mirrors what backend `npm run seed:ecosystem-tabs` seeds. */
+ * Unimrkt's Proprietary Panel copy is deliberately NOT duplicated here: its intro, cards, callout and CTA come only
+ * from Strapi (`blocks.ecosystem-tab`; seeded by `npm run seed:ecosystem-panel-copy`). */
 const DEFAULT_TABS: EcosystemTabModel[] = [
   {
     id: 'group',
@@ -42,50 +43,6 @@ const DEFAULT_TABS: EcosystemTabModel[] = [
       defaultCard('bharat', 'Bharat', 'Tier-1, 2 & 3 India Reach', 'map', '/contact',
         'Hyper-local, multilingual coverage of Indian households, including rural and semi-urban respondents across states and socio-economic segments.'),
     ],
-  },
-  {
-    id: 'panel',
-    label: "Unimrkt's Proprietary Panel",
-    intro: {
-      eyebrow: 'Our Proprietary Panels',
-      heading: 'Bringing Diverse Audiences and Research Communities Together',
-      paragraphs: [
-        'At Unimrkt Research, we believe meaningful research begins with access to the right people. Our proprietary panels bring together diverse consumer communities, verified industry professionals and engaged respondents, creating opportunities for businesses to gain valuable perspectives across different research requirements.',
-        'Supported by technology-driven platforms, robust profiling processes and innovative engagement methods, our panels are designed to make audience access more targeted, research participation more effective and insight generation more meaningful.',
-        'From understanding consumer opinions and behaviours to accessing senior industry expertise and exploring new ways of engaging audiences, our proprietary ecosystem offers distinct approaches to connecting research with the people who matter.',
-      ],
-    },
-    cardsHeading: 'Explore Our Panels',
-    cards: [
-      {
-        ...defaultCard('opinion-edge', 'Opinion Edge', 'Global Research Panel', 'globe', '/services',
-          'Opinion Edge is Unimrkt’s proprietary global research panel, connecting businesses with a vast and responsive community of engaged respondents. Through extensive respondent profiling, demographic information and behavioural mapping, it enables businesses to reach relevant audiences and gather actionable consumer insights. With a presence across 50+ markets and profiling across 200 attributes, Opinion Edge supports targeted research through a well-established respondent network.'),
-        linkLabel: 'Explore Opinion Edge',
-      },
-      {
-        ...defaultCard('expert-iq', 'Expert IQ', 'AI-Based Invite-Only Platform', 'briefcase', '/contact',
-          'Expert IQ is an AI-based, invite-only platform designed to connect businesses with verified CXOs and senior industry leaders. It brings together experienced decision-makers who share the knowledge and professional expertise they have developed throughout their careers. With a focus on verified C-suite professionals, invite-only onboarding and human-verified research, Expert IQ provides access to valuable leadership perspectives through online surveys, telephonic interviews and in-depth discussions.'),
-        linkLabel: 'Explore Expert IQ',
-      },
-      {
-        ...defaultCard('scoop', 'Scoop', 'Gamified Consumer Intelligence', 'users', '/contact',
-          'Scoop is an AI-powered, gamified consumer intelligence platform that reimagines the traditional research experience. By replacing conventional questionnaires with interactive experiences, it encourages consumers to explore, respond, participate and engage. Through features such as challenges, streaks, badges and rewards, Scoop makes research more engaging while capturing different consumer signals, including what people do, show, choose and experience.'),
-        linkLabel: 'Explore Scoop',
-      },
-    ],
-    footer: {
-      heading: 'A Different Approach to Every Research Need',
-      paragraphs: [
-        'Every research requirement calls for the right audience and the right approach. Our proprietary panels combine dedicated respondent communities, specialised expertise and innovative technology to support different research objectives.',
-        'Whether it is reaching consumers across markets, connecting with senior decision-makers or creating more engaging research experiences, Unimrkt’s proprietary panels bring diverse perspectives within reach.',
-      ],
-    },
-    cta: {
-      heading: 'Let’s Connect',
-      body: 'Looking to reach the right audience for your next research project? Connect with Unimrkt Research to explore how our proprietary panels can support your research objectives and deliver meaningful insights.',
-      label: 'Connect With Us',
-      href: '/contact',
-    },
   },
 ];
 
@@ -138,8 +95,9 @@ function Card({ card, clamp = false, expanded = false, onToggle }: CardProps) {
   const descRef = useRef<HTMLParagraphElement>(null);
   // Line-clamp (with ellipsis) only once a collapse has finished animating, so collapsing doesn't snap the text.
   const [settled, setSettled] = useState(true);
-  // Assume the long panel copy overflows (no toggle pop-in after hydration); corrected by measurement below.
-  const [overflows, setOverflows] = useState(true);
+  // Server render guesses from the CMS text length (no toggle flash for short copy); the measurement below then decides
+  // exactly, so the toggle shows only when the clamped text is really cut off.
+  const [overflows, setOverflows] = useState(() => card.description.length > 180);
   const firstRun = useRef(true);
 
   // Smooth height animation between the 4-line clamp and the full text.
@@ -209,7 +167,8 @@ function Card({ card, clamp = false, expanded = false, onToggle }: CardProps) {
             ref={descRef}
             id={descId}
             onTransitionEnd={clamp ? onTransitionEnd : undefined}
-            className={`mt-3 text-[15px] leading-[1.7] text-white/90${
+            // pre-line: line breaks an editor types in the CMS description show as breaks (line-clamp still applies).
+            className={`mt-3 whitespace-pre-line text-[15px] leading-[1.7] text-white/90${
               clamp
                 ? ` max-h-[6.8em] overflow-hidden transition-[max-height] duration-300 ease-out motion-reduce:transition-none${!expanded && settled ? ' line-clamp-4' : ''}`
                 : ''
@@ -286,7 +245,7 @@ function IntroBody({ paragraphs }: { paragraphs: string[] }) {
 /**
  * Home "Global Research Panel" slot: a tab showcase driven by Strapi `blocks.ecosystem-tabs` (tabs -> cards, plus a
  * background photo / video), shown under frosted-glass cards. Defaults: Unimrkt Group (Unimrkt Research, Healthcare,
- * Bharat) and Unimrkt's Proprietary Panel (Expert IQ, Opinion Edge, Scoop). The anchor stays `global-panel` (the footer
+ * Bharat) and Unimrkt's Proprietary Panel (CMS-only: intro, cards, callout, CTA). The anchor stays `global-panel` (the footer
  * links to /#global-panel).
  */
 export function EcosystemTabsView({ block }: { block: EcosystemTabsModel; index?: number }) {

@@ -1085,9 +1085,13 @@ export function normalizeOurCompanyPageSettings(res: StrapiOurCompanyPageRespons
 // Contact page (/contact, Figma node 637:10433)
 // ---------------------------------------------------------------------------
 
-/** CMS long text -> paragraphs (blank-line separated); empty/whitespace-only input -> []. */
+/** CMS long text -> paragraphs. Any line break (single Enter or a blank line, LF or CRLF) starts a new paragraph, so
+ * however an editor separates them in Strapi works; empty/whitespace-only input -> []. */
 function toParagraphs(text: string | null | undefined): string[] {
-  return (text ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return (text ?? '')
+    .split(/\r?\n/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 }
 
 function finiteOrUndefined(value: number | string | null | undefined): number | undefined {
