@@ -92,7 +92,8 @@ const DEFAULT_TABS: EcosystemTabModel[] = [
 const CARD_CLASS =
   'group flex h-full flex-col justify-between gap-8 rounded-2xl border border-white/25 bg-slate-950/45 p-6 shadow-[0_12px_36px_-12px_rgba(0,0,0,0.45)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 hover:border-red-400/70 hover:bg-slate-950/55 focus-visible:-translate-y-1 focus-visible:border-red-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7 lg:p-8';
 
-function Card({ card }: { card: EcosystemCardModel }) {
+/** `clamp`: show the opening ~4 lines only (full text stays in the DOM), so long panel cards stay equal height. */
+function Card({ card, clamp = false }: { card: EcosystemCardModel; clamp?: boolean }) {
   const Icon = ICONS[card.icon] ?? ChartColumn;
   const body = (
     <>
@@ -105,7 +106,7 @@ function Card({ card }: { card: EcosystemCardModel }) {
         </span>
         {card.tag && <p className="mt-6 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-red-300">{card.tag}</p>}
         <h3 className={`${card.tag ? 'mt-2' : 'mt-6'} text-[22px] font-semibold leading-[1.2] tracking-[-0.01em] text-white lg:text-2xl`}>{card.title}</h3>
-        <p className="mt-3 text-[15px] leading-[1.7] text-white/90">{card.description}</p>
+        <p className={`mt-3 text-[15px] leading-[1.7] text-white/90${clamp ? ' line-clamp-4' : ''}`}>{card.description}</p>
       </div>
       <span className="inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.08em] text-white transition-colors duration-300 group-hover:text-red-400">
         {card.linkLabel}
@@ -249,21 +250,26 @@ export function EcosystemTabsView({ block }: { block: EcosystemTabsModel; index?
                     {tab.intro.heading}
                   </h3>
                 )}
+                {/* Concise view (2026-12-22): only the 1st paragraph shows; the rest stay in the CMS + DOM, hidden.
+                    To restore them, drop the `hidden` toggle below. */}
                 {tab.intro.paragraphs.map((p, pi) => (
-                  <p key={pi} className="mt-4 text-[15px] leading-[1.75] text-white/85 sm:text-base">
+                  <p
+                    key={pi}
+                    className={`mt-4 text-[15px] leading-[1.75] text-white/85 sm:text-base${pi > 0 ? ' hidden' : ''}`}
+                  >
                     {p}
                   </p>
                 ))}
               </header>
             )}
             {tab.cardsHeading && (
-              <h3 className={`${tab.intro ? 'mt-10 lg:mt-12' : ''} mb-6 text-center text-xl font-semibold text-white sm:text-2xl`}>
+              <h3 className={`${tab.intro ? 'mt-8 lg:mt-10' : ''} mb-5 sm:mb-6 text-center text-xl font-semibold text-white sm:text-2xl`}>
                 {tab.cardsHeading}
               </h3>
             )}
             <ul className={`${tab.intro && !tab.cardsHeading ? 'mt-10 lg:mt-12' : ''} grid animate-fade-up grid-cols-1 gap-6 md:grid-cols-3`}>
               {tab.cards.map((card) => (
-                <Card key={card.id} card={card} />
+                <Card key={card.id} card={card} clamp={Boolean(tab.intro)} />
               ))}
             </ul>
             {(tab.footer || tab.cta) && (
