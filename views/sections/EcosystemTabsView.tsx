@@ -1,8 +1,8 @@
 'use client';
 
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type TransitionEvent } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, BriefcaseBusiness, ChartColumn, Globe, MapPin, Stethoscope, UsersRound, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, BriefcaseBusiness, ChartColumn, ChevronDown, Globe, MapPin, Stethoscope, UsersRound, type LucideIcon } from 'lucide-react';
 import type { EcosystemCardModel, EcosystemIcon, EcosystemTabModel, EcosystemTabsModel } from '@/models/domain';
 import { StrapiImage } from '@/views/ui/StrapiImage';
 import { LoopingVideo } from '@/views/ui/LoopingVideo';
@@ -89,51 +89,197 @@ const DEFAULT_TABS: EcosystemTabModel[] = [
   },
 ];
 
+/* The card is a container with a "stretched" Explore link (its ::after covers the whole card), so the whole card stays
+ * clickable while a Read more / Read less <button> can sit above it — a button inside an <a> is invalid HTML. Keyboard
+ * focus on the Explore link lights the card up exactly as the old whole-card link did (`has-[a:focus-visible]`). */
 const CARD_CLASS =
-  'group flex h-full flex-col justify-between gap-8 rounded-2xl border border-white/25 bg-slate-950/45 p-6 shadow-[0_12px_36px_-12px_rgba(0,0,0,0.45)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 hover:border-red-400/70 hover:bg-slate-950/55 focus-visible:-translate-y-1 focus-visible:border-red-500/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7 lg:p-8';
+  'group relative flex h-full flex-col justify-between gap-8 rounded-2xl border border-white/25 bg-slate-950/45 p-6 shadow-[0_12px_36px_-12px_rgba(0,0,0,0.45)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 hover:-translate-y-1 hover:border-red-400/70 hover:bg-slate-950/55 has-[a:focus-visible]:-translate-y-1 has-[a:focus-visible]:border-red-500/60 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-red-500/60 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7 lg:p-8';
 
-/** `clamp`: show the opening ~4 lines only (full text stays in the DOM), so long panel cards stay equal height. */
-function Card({ card, clamp = false }: { card: EcosystemCardModel; clamp?: boolean }) {
-  const Icon = ICONS[card.icon] ?? ChartColumn;
-  const body = (
+const EXPLORE_CLASS =
+  'inline-flex items-center gap-1.5 self-start text-[13px] font-bold uppercase tracking-[0.08em] text-white transition-colors duration-300 after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none group-hover:text-red-400';
+
+/** Accent "Read more / Read less" toggle (intro + panel cards). */
+const TOGGLE_CLASS =
+  'relative z-10 inline-flex items-center gap-1 rounded-sm text-[13px] font-semibold tracking-[0.02em] text-red-300 underline-offset-4 transition-colors duration-200 hover:text-red-200 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 motion-reduce:transition-none';
+
+function ToggleLabel({ open, subject }: { open: boolean; subject?: string }) {
+  return (
     <>
-      <div>
-        <span
-          className="flex size-12 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br from-[#D9232E]/25 to-white/[0.03] text-white transition-colors duration-300 group-hover:border-red-500/40 group-hover:from-[#D9232E]/45"
-          aria-hidden="true"
-        >
-          <Icon className="size-6" strokeWidth={1.75} />
-        </span>
-        {card.tag && <p className="mt-6 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-red-300">{card.tag}</p>}
-        <h3 className={`${card.tag ? 'mt-2' : 'mt-6'} text-[22px] font-semibold leading-[1.2] tracking-[-0.01em] text-white lg:text-2xl`}>{card.title}</h3>
-        <p className={`mt-3 text-[15px] leading-[1.7] text-white/90${clamp ? ' line-clamp-4' : ''}`}>{card.description}</p>
-      </div>
-      <span className="inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.08em] text-white transition-colors duration-300 group-hover:text-red-400">
-        {card.linkLabel}
-        <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-      </span>
+      {open ? 'Read less' : 'Read more'}
+      {subject && <span className="sr-only"> about {subject}</span>}
+      <ChevronDown
+        className={`size-4 transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+        aria-hidden="true"
+      />
     </>
   );
+}
+
+/** useLayoutEffect warns during SSR in React 18; same pattern as industries/detail/ExpandableBody. */
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+/** Collapsed description = 4 lines of 15px / 1.7 leading. */
+const CLAMP_HEIGHT = '6.8em';
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+interface CardProps {
+  card: EcosystemCardModel;
+  /** Clamp the description to ~4 lines with a Read more / Read less toggle (Proprietary Panel cards). */
+  clamp?: boolean;
+  expanded?: boolean;
+  onToggle?: () => void;
+}
+
+function Card({ card, clamp = false, expanded = false, onToggle }: CardProps) {
+  const Icon = ICONS[card.icon] ?? ChartColumn;
+  const descId = useId();
+  const descRef = useRef<HTMLParagraphElement>(null);
+  // Line-clamp (with ellipsis) only once a collapse has finished animating, so collapsing doesn't snap the text.
+  const [settled, setSettled] = useState(true);
+  // Assume the long panel copy overflows (no toggle pop-in after hydration); corrected by measurement below.
+  const [overflows, setOverflows] = useState(true);
+  const firstRun = useRef(true);
+
+  // Smooth height animation between the 4-line clamp and the full text.
+  useIsoLayoutEffect(() => {
+    const el = descRef.current;
+    if (!clamp || !el) return;
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    if (expanded) {
+      el.style.maxHeight = `${el.scrollHeight}px`;
+      if (prefersReducedMotion()) el.style.maxHeight = 'none';
+    } else {
+      el.style.maxHeight = `${el.scrollHeight}px`;
+      void el.offsetHeight; // commit the start height so the transition runs
+      el.style.maxHeight = CLAMP_HEIGHT;
+      if (prefersReducedMotion()) setSettled(true);
+    }
+  }, [clamp, expanded]);
+
+  // Show the toggle only when the clamped text is actually cut off (re-checked on resize).
+  useEffect(() => {
+    const el = descRef.current;
+    if (!clamp || !el || expanded || !settled) return;
+    const check = () => setOverflows(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [clamp, expanded, settled]);
+
+  const onTransitionEnd = (e: TransitionEvent<HTMLParagraphElement>) => {
+    if (e.propertyName !== 'max-height' || !descRef.current) return;
+    if (expanded) descRef.current.style.maxHeight = 'none'; // follow later resizes
+    else setSettled(true);
+  };
+
+  const toggle = () => {
+    setSettled(false);
+    onToggle?.();
+  };
+
   // "Explore Opinion Edge" already names the card; don't announce the title twice.
   const named = card.linkLabel.toLowerCase().includes(card.title.toLowerCase());
   const label = `${named ? card.linkLabel : `${card.linkLabel} ${card.title}`}${card.openInNewTab ? ' (opens in a new tab)' : ''}`;
+  const explore = (
+    <>
+      {card.linkLabel}
+      <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+    </>
+  );
+
   return (
     <li className="h-full">
-      {card.openInNewTab || /^(https?:)?\/\//i.test(card.href) ? (
-        <a
-          href={card.href}
-          aria-label={label}
-          className={CARD_CLASS}
-          {...(card.openInNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-        >
-          {body}
-        </a>
-      ) : (
-        <Link href={card.href} aria-label={label} className={CARD_CLASS}>
-          {body}
-        </Link>
-      )}
+      <div className={CARD_CLASS}>
+        <div>
+          <span
+            className="flex size-12 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br from-[#D9232E]/25 to-white/[0.03] text-white transition-colors duration-300 group-hover:border-red-500/40 group-hover:from-[#D9232E]/45"
+            aria-hidden="true"
+          >
+            <Icon className="size-6" strokeWidth={1.75} />
+          </span>
+          {card.tag && <p className="mt-6 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-red-300">{card.tag}</p>}
+          <h3 className={`${card.tag ? 'mt-2' : 'mt-6'} text-[22px] font-semibold leading-[1.2] tracking-[-0.01em] text-white lg:text-2xl`}>{card.title}</h3>
+          <p
+            ref={descRef}
+            id={descId}
+            onTransitionEnd={clamp ? onTransitionEnd : undefined}
+            className={`mt-3 text-[15px] leading-[1.7] text-white/90${
+              clamp
+                ? ` max-h-[6.8em] overflow-hidden transition-[max-height] duration-300 ease-out motion-reduce:transition-none${!expanded && settled ? ' line-clamp-4' : ''}`
+                : ''
+            }`}
+          >
+            {card.description}
+          </p>
+          {clamp && (overflows || expanded) && (
+            <button type="button" onClick={toggle} aria-expanded={expanded} aria-controls={descId} className={`${TOGGLE_CLASS} mt-3`}>
+              <ToggleLabel open={expanded} subject={card.title} />
+            </button>
+          )}
+        </div>
+        {card.openInNewTab || /^(https?:)?\/\//i.test(card.href) ? (
+          <a
+            href={card.href}
+            aria-label={label}
+            className={EXPLORE_CLASS}
+            {...(card.openInNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          >
+            {explore}
+          </a>
+        ) : (
+          <Link href={card.href} aria-label={label} className={EXPLORE_CLASS}>
+            {explore}
+          </Link>
+        )}
+      </div>
     </li>
+  );
+}
+
+/** Tab intro: first paragraph always visible; the rest expand smoothly behind Read more / Read less. */
+function IntroBody({ paragraphs }: { paragraphs: string[] }) {
+  const [open, setOpen] = useState(false);
+  const moreId = useId();
+  const [first, ...rest] = paragraphs;
+  const pClass = 'text-[15px] leading-[1.75] text-white/85 sm:text-base';
+  return (
+    <>
+      {first && <p className={`mt-4 ${pClass}`}>{first}</p>}
+      {rest.length > 0 && (
+        <>
+          <div
+            id={moreId}
+            aria-hidden={!open}
+            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+              open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+            }`}
+          >
+            <div className="min-h-0 overflow-hidden">
+              {rest.map((p, pi) => (
+                <p key={pi} className={`mt-4 ${pClass}`}>
+                  {p}
+                </p>
+              ))}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls={moreId}
+            className={`${TOGGLE_CLASS} mt-3`}
+          >
+            <ToggleLabel open={open} />
+          </button>
+        </>
+      )}
+    </>
   );
 }
 
@@ -146,6 +292,14 @@ function Card({ card, clamp = false }: { card: EcosystemCardModel; clamp?: boole
 export function EcosystemTabsView({ block }: { block: EcosystemTabsModel; index?: number }) {
   const TABS = block.tabs.length > 0 ? block.tabs : DEFAULT_TABS;
   const [active, setActive] = useState(0);
+  // Independent Read more state per card.
+  const [openCards, setOpenCards] = useState<ReadonlySet<string>>(() => new Set());
+  const toggleCard = (id: string) =>
+    setOpenCards((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const baseId = useId();
 
@@ -250,16 +404,7 @@ export function EcosystemTabsView({ block }: { block: EcosystemTabsModel; index?
                     {tab.intro.heading}
                   </h3>
                 )}
-                {/* Concise view (2026-12-22): only the 1st paragraph shows; the rest stay in the CMS + DOM, hidden.
-                    To restore them, drop the `hidden` toggle below. */}
-                {tab.intro.paragraphs.map((p, pi) => (
-                  <p
-                    key={pi}
-                    className={`mt-4 text-[15px] leading-[1.75] text-white/85 sm:text-base${pi > 0 ? ' hidden' : ''}`}
-                  >
-                    {p}
-                  </p>
-                ))}
+                <IntroBody paragraphs={tab.intro.paragraphs} />
               </header>
             )}
             {tab.cardsHeading && (
@@ -267,9 +412,21 @@ export function EcosystemTabsView({ block }: { block: EcosystemTabsModel; index?
                 {tab.cardsHeading}
               </h3>
             )}
-            <ul className={`${tab.intro && !tab.cardsHeading ? 'mt-10 lg:mt-12' : ''} grid animate-fade-up grid-cols-1 gap-6 md:grid-cols-3`}>
+            {/* All collapsed: cards stretch to equal height (Explore links aligned). Once one expands, `items-start`
+                stops its taller row from stretching the collapsed siblings into blank space. */}
+            <ul
+              className={`${tab.intro && !tab.cardsHeading ? 'mt-10 lg:mt-12' : ''} grid animate-fade-up grid-cols-1 gap-6 md:grid-cols-3${
+                tab.cards.some((c) => openCards.has(c.id)) ? ' md:items-start' : ''
+              }`}
+            >
               {tab.cards.map((card) => (
-                <Card key={card.id} card={card} clamp={Boolean(tab.intro)} />
+                <Card
+                  key={card.id}
+                  card={card}
+                  clamp={Boolean(tab.intro)}
+                  expanded={openCards.has(card.id)}
+                  onToggle={() => toggleCard(card.id)}
+                />
               ))}
             </ul>
             {(tab.footer || tab.cta) && (
