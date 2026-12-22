@@ -242,7 +242,7 @@ function Card({ card, clamp = false, expanded = false, onToggle }: CardProps) {
   );
 }
 
-/** Tab intro: first paragraph always visible; the rest expand smoothly behind Read more / Read less. */
+/** Tab intro + bottom callout: first paragraph always visible; the rest expand smoothly behind Read more / Read less. */
 function IntroBody({ paragraphs }: { paragraphs: string[] }) {
   const [open, setOpen] = useState(false);
   const moreId = useId();
@@ -436,11 +436,8 @@ export function EcosystemTabsView({ block }: { block: EcosystemTabsModel; index?
                     {tab.footer.heading && (
                       <h3 className="text-xl font-semibold leading-[1.3] text-white sm:text-2xl">{tab.footer.heading}</h3>
                     )}
-                    {tab.footer.paragraphs.map((p, pi) => (
-                      <p key={pi} className="mt-4 text-[15px] leading-[1.75] text-white/85 sm:text-base">
-                        {p}
-                      </p>
-                    ))}
+                    {/* Same Read more / Read less behaviour as the intro: 1st paragraph visible, the rest expand. */}
+                    <IntroBody paragraphs={tab.footer.paragraphs} />
                   </>
                 )}
                 {tab.cta && (
