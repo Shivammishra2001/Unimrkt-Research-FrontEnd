@@ -46,14 +46,46 @@ const DEFAULT_TABS: EcosystemTabModel[] = [
   {
     id: 'panel',
     label: "Unimrkt's Proprietary Panel",
+    intro: {
+      eyebrow: 'Our Proprietary Panels',
+      heading: 'Bringing Diverse Audiences and Research Communities Together',
+      paragraphs: [
+        'At Unimrkt Research, we believe meaningful research begins with access to the right people. Our proprietary panels bring together diverse consumer communities, verified industry professionals and engaged respondents, creating opportunities for businesses to gain valuable perspectives across different research requirements.',
+        'Supported by technology-driven platforms, robust profiling processes and innovative engagement methods, our panels are designed to make audience access more targeted, research participation more effective and insight generation more meaningful.',
+        'From understanding consumer opinions and behaviours to accessing senior industry expertise and exploring new ways of engaging audiences, our proprietary ecosystem offers distinct approaches to connecting research with the people who matter.',
+      ],
+    },
+    cardsHeading: 'Explore Our Panels',
     cards: [
-      defaultCard('expert-iq', 'Expert IQ', 'B2B & Decision-Makers', 'briefcase', '/contact',
-        'Vetted C-suite executives, industry specialists and B2B decision-makers for high-precision qualitative and quantitative studies.'),
-      defaultCard('opinion-edge', 'Opinion Edge', 'Global Consumer Insights', 'globe', '/services',
-        'Online consumer communities, rapid polling and verified multi-country survey reach for fast, reliable reads on what people think.'),
-      defaultCard('scoop', 'Scoop', 'Consumer & Youth Panel', 'users', '/contact',
-        'Deeply profiled, double-opted-in consumer respondents for fast-turnaround brand, media and product research.'),
+      {
+        ...defaultCard('opinion-edge', 'Opinion Edge', 'Global Research Panel', 'globe', '/services',
+          'Opinion Edge is Unimrkt’s proprietary global research panel, connecting businesses with a vast and responsive community of engaged respondents. Through extensive respondent profiling, demographic information and behavioural mapping, it enables businesses to reach relevant audiences and gather actionable consumer insights. With a presence across 50+ markets and profiling across 200 attributes, Opinion Edge supports targeted research through a well-established respondent network.'),
+        linkLabel: 'Explore Opinion Edge',
+      },
+      {
+        ...defaultCard('expert-iq', 'Expert IQ', 'AI-Based Invite-Only Platform', 'briefcase', '/contact',
+          'Expert IQ is an AI-based, invite-only platform designed to connect businesses with verified CXOs and senior industry leaders. It brings together experienced decision-makers who share the knowledge and professional expertise they have developed throughout their careers. With a focus on verified C-suite professionals, invite-only onboarding and human-verified research, Expert IQ provides access to valuable leadership perspectives through online surveys, telephonic interviews and in-depth discussions.'),
+        linkLabel: 'Explore Expert IQ',
+      },
+      {
+        ...defaultCard('scoop', 'Scoop', 'Gamified Consumer Intelligence', 'users', '/contact',
+          'Scoop is an AI-powered, gamified consumer intelligence platform that reimagines the traditional research experience. By replacing conventional questionnaires with interactive experiences, it encourages consumers to explore, respond, participate and engage. Through features such as challenges, streaks, badges and rewards, Scoop makes research more engaging while capturing different consumer signals, including what people do, show, choose and experience.'),
+        linkLabel: 'Explore Scoop',
+      },
     ],
+    footer: {
+      heading: 'A Different Approach to Every Research Need',
+      paragraphs: [
+        'Every research requirement calls for the right audience and the right approach. Our proprietary panels combine dedicated respondent communities, specialised expertise and innovative technology to support different research objectives.',
+        'Whether it is reaching consumers across markets, connecting with senior decision-makers or creating more engaging research experiences, Unimrkt’s proprietary panels bring diverse perspectives within reach.',
+      ],
+    },
+    cta: {
+      heading: 'Let’s Connect',
+      body: 'Looking to reach the right audience for your next research project? Connect with Unimrkt Research to explore how our proprietary panels can support your research objectives and deliver meaningful insights.',
+      label: 'Connect With Us',
+      href: '/contact',
+    },
   },
 ];
 
@@ -81,7 +113,9 @@ function Card({ card }: { card: EcosystemCardModel }) {
       </span>
     </>
   );
-  const label = `${card.linkLabel} ${card.title}${card.openInNewTab ? ' (opens in a new tab)' : ''}`;
+  // "Explore Opinion Edge" already names the card; don't announce the title twice.
+  const named = card.linkLabel.toLowerCase().includes(card.title.toLowerCase());
+  const label = `${named ? card.linkLabel : `${card.linkLabel} ${card.title}`}${card.openInNewTab ? ' (opens in a new tab)' : ''}`;
   return (
     <li className="h-full">
       {card.openInNewTab || /^(https?:)?\/\//i.test(card.href) ? (
@@ -204,11 +238,65 @@ export function EcosystemTabsView({ block }: { block: EcosystemTabsModel; index?
             hidden={i !== active}
             className="mt-10 lg:mt-12"
           >
-            <ul className="grid animate-fade-up grid-cols-1 gap-6 md:grid-cols-3">
+            {/* Optional intro (Proprietary Panel tab); a cards-only tab like Unimrkt Group renders none of this. */}
+            {tab.intro && (
+              <header className="mx-auto max-w-4xl animate-fade-up text-center">
+                {tab.intro.eyebrow && (
+                  <p className="font-sans text-xs font-semibold uppercase tracking-[0.16em] text-red-300">{tab.intro.eyebrow}</p>
+                )}
+                {tab.intro.heading && (
+                  <h3 className="mt-3 text-[26px] font-semibold leading-[1.2] tracking-[-0.01em] text-white sm:text-3xl lg:text-[34px]">
+                    {tab.intro.heading}
+                  </h3>
+                )}
+                {tab.intro.paragraphs.map((p, pi) => (
+                  <p key={pi} className="mt-4 text-[15px] leading-[1.75] text-white/85 sm:text-base">
+                    {p}
+                  </p>
+                ))}
+              </header>
+            )}
+            {tab.cardsHeading && (
+              <h3 className={`${tab.intro ? 'mt-10 lg:mt-12' : ''} mb-6 text-center text-xl font-semibold text-white sm:text-2xl`}>
+                {tab.cardsHeading}
+              </h3>
+            )}
+            <ul className={`${tab.intro && !tab.cardsHeading ? 'mt-10 lg:mt-12' : ''} grid animate-fade-up grid-cols-1 gap-6 md:grid-cols-3`}>
               {tab.cards.map((card) => (
                 <Card key={card.id} card={card} />
               ))}
             </ul>
+            {(tab.footer || tab.cta) && (
+              <div className="mx-auto mt-10 max-w-4xl animate-fade-up rounded-2xl border border-white/20 bg-slate-950/40 p-6 text-center shadow-[0_12px_36px_-12px_rgba(0,0,0,0.45)] backdrop-blur-xl backdrop-saturate-150 sm:p-8 lg:mt-12 lg:p-10">
+                {tab.footer && (
+                  <>
+                    {tab.footer.heading && (
+                      <h3 className="text-xl font-semibold leading-[1.3] text-white sm:text-2xl">{tab.footer.heading}</h3>
+                    )}
+                    {tab.footer.paragraphs.map((p, pi) => (
+                      <p key={pi} className="mt-4 text-[15px] leading-[1.75] text-white/85 sm:text-base">
+                        {p}
+                      </p>
+                    ))}
+                  </>
+                )}
+                {tab.cta && (
+                  <div className={tab.footer ? 'mt-8 border-t border-white/15 pt-8' : ''}>
+                    {tab.cta.heading && <h3 className="text-xl font-semibold text-white sm:text-2xl">{tab.cta.heading}</h3>}
+                    {tab.cta.body && (
+                      <p className="mx-auto mt-3 max-w-3xl text-[15px] leading-[1.75] text-white/90 sm:text-base">{tab.cta.body}</p>
+                    )}
+                    <Link
+                      href={tab.cta.href}
+                      className="mt-6 inline-flex min-h-[52px] items-center justify-center gap-1.5 rounded-btn bg-gradient-to-r from-gradient-from to-gradient-to px-8 font-sans text-[13px] font-bold uppercase tracking-[0.06em] text-white shadow-[0_8px_24px_-8px_rgba(190,44,40,0.65)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 motion-reduce:transition-none"
+                    >
+                      {tab.cta.label}
+                      <ArrowUpRight className="size-4" aria-hidden="true" />
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         ))}
       </div>

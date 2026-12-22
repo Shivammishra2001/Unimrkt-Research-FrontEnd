@@ -329,7 +329,17 @@ export interface StrapiEcosystemCard {
 export interface StrapiEcosystemTab {
   id: number;
   label: string;
+  introEyebrow?: string | null;
+  introHeading?: string | null;
+  introBody?: string | null;
+  cardsHeading?: string | null;
   cards?: StrapiEcosystemCard[];
+  footerHeading?: string | null;
+  footerBody?: string | null;
+  ctaHeading?: string | null;
+  ctaBody?: string | null;
+  ctaLabel?: string | null;
+  ctaUrl?: string | null;
 }
 
 export interface StrapiEcosystemTabsBlock extends StrapiBlockBase {

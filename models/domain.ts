@@ -289,7 +289,14 @@ export interface EcosystemCardModel {
 export interface EcosystemTabModel {
   id: string;
   label: string;
+  /** Optional copy above the cards (e.g. the Proprietary Panel tab). Absent = compact cards-only tab. */
+  intro?: { eyebrow?: string; heading?: string; paragraphs: string[] };
+  cardsHeading?: string;
   cards: EcosystemCardModel[];
+  /** Optional callout below the cards. */
+  footer?: { heading?: string; paragraphs: string[] };
+  /** Optional closing CTA below the callout. */
+  cta?: { heading?: string; body?: string; label: string; href: string };
 }
 
 /** blocks.ecosystem-tabs — the home "Global Research Panel" slot as a CMS-driven tab showcase. */

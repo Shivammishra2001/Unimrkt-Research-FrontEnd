@@ -472,20 +472,34 @@ export function normalizeBlock(block: StrapiBlock): BlockModel | undefined {
           ? { backgroundVideo: toBrowserMediaUrl(toImageModel(block.background, 'Unimrkt ecosystem')?.src) }
           : { background: toImageModel(block.background, 'Unimrkt ecosystem') }),
         tabs: (block.tabs ?? [])
-          .map((tab) => ({
-            id: `eco-tab-${tab.id}`,
-            label: tab.label,
-            cards: (tab.cards ?? []).map((card) => ({
-              id: `eco-card-${card.id}`,
-              tag: card.tag || undefined,
-              title: card.title,
-              description: card.description,
-              icon: card.icon ?? 'chart',
-              linkLabel: card.linkLabel || 'Explore',
-              href: card.linkUrl,
-              openInNewTab: card.openInNewTab ?? false,
-            })),
-          }))
+          .map((tab) => {
+            const introParagraphs = toParagraphs(tab.introBody);
+            const footerParagraphs = toParagraphs(tab.footerBody);
+            return {
+              id: `eco-tab-${tab.id}`,
+              label: tab.label,
+              ...(tab.introEyebrow || tab.introHeading || introParagraphs.length
+                ? { intro: { eyebrow: tab.introEyebrow || undefined, heading: tab.introHeading || undefined, paragraphs: introParagraphs } }
+                : {}),
+              cardsHeading: tab.cardsHeading || undefined,
+              ...(tab.footerHeading || footerParagraphs.length
+                ? { footer: { heading: tab.footerHeading || undefined, paragraphs: footerParagraphs } }
+                : {}),
+              ...(tab.ctaLabel && tab.ctaUrl
+                ? { cta: { heading: tab.ctaHeading || undefined, body: tab.ctaBody || undefined, label: tab.ctaLabel, href: tab.ctaUrl } }
+                : {}),
+              cards: (tab.cards ?? []).map((card) => ({
+                id: `eco-card-${card.id}`,
+                tag: card.tag || undefined,
+                title: card.title,
+                description: card.description,
+                icon: card.icon ?? 'chart',
+                linkLabel: card.linkLabel || 'Explore',
+                href: card.linkUrl,
+                openInNewTab: card.openInNewTab ?? false,
+              })),
+            };
+          })
           // A tab with no cards would render an empty panel.
           .filter((tab) => tab.cards.length > 0),
       };
@@ -1070,6 +1084,11 @@ export function normalizeOurCompanyPageSettings(res: StrapiOurCompanyPageRespons
 // ---------------------------------------------------------------------------
 // Contact page (/contact, Figma node 637:10433)
 // ---------------------------------------------------------------------------
+
+/** CMS long text -> paragraphs (blank-line separated); empty/whitespace-only input -> []. */
+function toParagraphs(text: string | null | undefined): string[] {
+  return (text ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+}
 
 function finiteOrUndefined(value: number | string | null | undefined): number | undefined {
   if (value == null || value === '') return undefined;
